@@ -1,0 +1,71 @@
+{
+  "resultType": "complete",
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "calori",
+      "title": "Calori",
+      "version": "1"
+    }
+  },
+  "ttlMs": 0,
+  "cacheScope": "public",
+  "resources": [
+    {
+      "_meta": {
+        "openai/widgetDescription": "The user's day: a ring for each target (energy, protein, carbs, fat) and the day's meals with their photos. For days of a week that can still change it is that week of Calori meals on its plates instead, where the user can swap a meal, add one or leave one out right there. The user sees it: say what matters instead of listing the meals or every number again.",
+        "ui": {
+          "csp": {
+            "resourceDomains": [
+              "https://calori.health",
+              "https://qnlcyahsjuladxeiehcq.supabase.co"
+            ]
+          },
+          "prefersBorder": false
+        }
+      },
+      "description": "The user's day: a ring for each target (energy, protein, carbs, fat) and the day's meals with their photos. For days of a week that can still change it is that week of Calori meals on its plates instead, where the user can swap a meal, add one or leave one out right there. The user sees it: say what matters instead of listing the meals or every number again.",
+      "mimeType": "text/html;profile=mcp-app",
+      "name": "calori_day",
+      "title": "Calori day",
+      "uri": "ui://calori/day-b11924c1.html"
+    },
+    {
+      "_meta": {
+        "openai/widgetDescription": "One line saying what Calori changed, with an Undo button. The user sees it: confirm in a few words and don't explain how to undo.",
+        "ui": {
+          "csp": {
+            "resourceDomains": [
+              "https://calori.health",
+              "https://qnlcyahsjuladxeiehcq.supabase.co"
+            ]
+          },
+          "prefersBorder": false
+        }
+      },
+      "description": "One line saying what Calori changed, with an Undo button. The user sees it: confirm in a few words and don't explain how to undo.",
+      "mimeType": "text/html;profile=mcp-app",
+      "name": "calori_receipt",
+      "title": "Calori receipt",
+      "uri": "ui://calori/receipt-a5280ff3.html"
+    },
+    {
+      "_meta": {
+        "openai/widgetDescription": "The user's week of Calori meals on their plates, a column a day, with its total and where it stands. The user sees every meal and can swap one, add one, leave one out, order the week or restart paused deliveries right there: don't list the meals again, and leave those to the card unless they ask you to do them.",
+        "ui": {
+          "csp": {
+            "resourceDomains": [
+              "https://calori.health",
+              "https://qnlcyahsjuladxeiehcq.supabase.co"
+            ]
+          },
+          "prefersBorder": false
+        }
+      },
+      "description": "The user's week of Calori meals on their plates, a column a day, with its total and where it stands. The user sees every meal and can swap one, add one, leave one out, order the week or restart paused deliveries right there: don't list the meals again, and leave those to the card unless they ask you to do them.",
+      "mimeType": "text/html;profile=mcp-app",
+      "name": "calori_week",
+      "title": "Calori week",
+      "uri": "ui://calori/week-672cf1b9.html"
+    }
+  ]
+}

@@ -1,0 +1,1972 @@
+{
+  "resultType": "complete",
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "calori",
+      "title": "Calori",
+      "version": "1"
+    }
+  },
+  "ttlMs": 0,
+  "cacheScope": "public",
+  "tools": [
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Pause deliveries with no end date",
+        "openai/toolInvocation/invoking": "Stopping your deliveries…"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Pause deliveries with no end date"
+      },
+      "description": "Pause the user's Calori meal deliveries with no end date, until they restart them: what to use when the user wants to pause indefinitely or stop their deliveries. Starts from the first week that can still change; weeks already locked still arrive and are billed. edit_pause restarts them; their account, targets and food logging stay. Offer a pause of a set number of weeks first (pause_weeks, up to 8), which restarts by itself; use this when the user still wants no end date. Confirm with the user first.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "cancel_deliveries",
+      "title": "Pause deliveries with no end date"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Check delivery area",
+        "openai/toolInvocation/invoking": "Checking the delivery area…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Check delivery area"
+      },
+      "description": "Whether Calori delivers meals to an address (Helsinki, Espoo, Vantaa, Tampere, Turku, Stockholm and Solna today). Outside the area, set_address with the same address puts the user on its wait list. Calori's targets, food logging and food advice work anywhere.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "address_line_1": {
+            "description": "Street and number.",
+            "type": "string"
+          },
+          "city": {
+            "description": "City.",
+            "type": "string"
+          },
+          "country_code": {
+            "description": "Two-letter country code (FI, SE, …).",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "Postal code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address_line_1",
+          "postal_code",
+          "city",
+          "country_code"
+        ],
+        "type": "object"
+      },
+      "name": "check_area",
+      "title": "Check delivery area"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Fix a food log",
+        "openai/toolInvocation/invoking": "Fixing your log…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Fix a food log"
+      },
+      "description": "Fix or remove a food the user logged: entry_id from get_days with meals, or from log_food. update changes only what they corrected (servings, eaten_at, or the name of a food they logged as their own); remove takes it out of their day. Only logs from the last 7 days. It happens right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "update or remove.",
+            "enum": [
+              "update",
+              "remove"
+            ],
+            "type": "string"
+          },
+          "eaten_at": {
+            "description": "For update: their local time YYYY-MM-DD HH:MM.",
+            "type": "string"
+          },
+          "entry_id": {
+            "description": "The log's entry_id.",
+            "type": "string"
+          },
+          "name": {
+            "description": "For update: the food's right name.",
+            "type": "string"
+          },
+          "servings": {
+            "description": "For update: the new number of servings.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "entry_id",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "edit_food_log",
+      "title": "Fix a food log"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "End or shorten a pause",
+        "openai/toolInvocation/invoking": "Checking your pause…",
+        "openai/widgetAccessible": true,
+        "ui": {
+          "visibility": [
+            "model",
+            "app"
+          ]
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "End or shorten a pause"
+      },
+      "description": "End (remove) or shorten the user's pause of Calori meal deliveries, so deliveries and billing restart. This restarts paid deliveries: confirm with the user before calling, because the call itself is their approval. from is a Monday inside the pause; for shorten, to is the new last Sunday.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "remove ends the pause; shorten ends it earlier.",
+            "enum": [
+              "remove",
+              "shorten"
+            ],
+            "type": "string"
+          },
+          "from": {
+            "description": "A Monday inside the pause, YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          },
+          "to": {
+            "description": "For shorten: the Sunday of the last week that stays paused.",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "edit_pause",
+      "title": "End or shorten a pause"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Change planned meals",
+        "openai/toolInvocation/invoking": "Changing your meals…",
+        "openai/widgetAccessible": true,
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html",
+          "visibility": [
+            "model",
+            "app"
+          ]
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Change planned meals"
+      },
+      "description": "Change Calori meals in the user's plan: skip one, put a skipped one back (unskip), swap one for another meal from that day's menu (find_food with menu_date), or add a meal from that day's menu to the day (\"add a snack on Wednesday\"). Each slot is a plan meal's date, slot_order and item_id from get_days with meals; for add, a slot is the day and the item_id of the meal to add, with no slot_order, picked by its kind (main or snack). Put every slot of one request in one call. On a week that can still change, skip takes the meal out of the order; on a locked week the meal still arrives. Swap and add work only on weeks that can still change; an added meal is ordered and billed with its week. A change on a week that can still change returns that week's new estimated total. A meal they make themselves (origin routine in get_days) can be skipped for a day and put back the same way: skipped, it doesn't count as eaten that day, and nothing else changes. At most 14 slots. It happens right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "skip, unskip, swap or add.",
+            "enum": [
+              "skip",
+              "unskip",
+              "swap",
+              "add"
+            ],
+            "type": "string"
+          },
+          "slots": {
+            "description": "The meals to change, or for add the meals to add.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "description": "The meal's day, YYYY-MM-DD.",
+                  "format": "date",
+                  "type": "string"
+                },
+                "item_id": {
+                  "description": "The item_id of the meal in that slot now; for add, the meal to add, from find_food with menu_date.",
+                  "type": "string"
+                },
+                "new_item_id": {
+                  "description": "For swap: the new meal's item_id.",
+                  "type": "string"
+                },
+                "slot_order": {
+                  "description": "The meal's slot_order, from get_days with meals. Not for add.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "item_id"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "slots"
+        ],
+        "type": "object"
+      },
+      "name": "edit_plan",
+      "title": "Change planned meals"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Find food",
+        "openai/toolInvocation/invoking": "Looking up that food…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Find food"
+      },
+      "description": "Search Calori's food catalog: Calori meals, branded groceries and drinks, plain foods, restaurant dishes, and foods the user logged before. Each match has an item_id (what log_food takes, and get_meal_details for a Calori meal), one serving with kcal and macros, and a score from 0 to 1; use a match only when it's the same food. With menu_date instead, list the Calori meals on that day's menu the user can pick, each with its kind (main or snack): what edit_plan's swap and add take. With menu_week, the whole week's with each meal's days. A menu meal's image_url is a photo of the dish: if you can show images, show it with the meal. Add nutrient to rank that menu by it, highest per serving first (\"which meals have the most iron?\"). For a menu the user is choosing from at a restaurant, use score_menu.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "barcode": {
+            "description": "The barcode digits, for an exact lookup.",
+            "type": "string"
+          },
+          "brand": {
+            "description": "The brand or restaurant, when known.",
+            "type": "string"
+          },
+          "menu_date": {
+            "description": "A day, YYYY-MM-DD: list that day's Calori menu instead of searching.",
+            "format": "date",
+            "type": "string"
+          },
+          "menu_week": {
+            "description": "Any day of a week, YYYY-MM-DD: list that whole week's Calori menu instead, each meal with its days.",
+            "format": "date",
+            "type": "string"
+          },
+          "nutrient": {
+            "description": "With menu_date or menu_week: a nutrient id with its unit (iron_mg, vitamin_d_ug, fiber_g, calcium_mg) to rank the menu by, highest per serving first.",
+            "type": "string"
+          },
+          "query": {
+            "description": "What the food is, a few words (\"oat latte\").",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "find_food",
+      "title": "Find food"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Days",
+        "openai/toolInvocation/invoking": "Checking your days…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Days"
+      },
+      "description": "The user's days with the arithmetic done, one entry per day: their nutrition targets (kcal, protein, carbs, fat), what they ate, and what's left (remaining = targets − eaten; negative is over). Today and later days also have what's still planned and the total after it, and the answer has the next Calori delivery. The first call for \"how am I doing today\", \"what's left\" or \"can I fit this in\". include adds to each day: meals (every food they logged, with its time and entry_id, and every Calori meal in their plan, with its slot, slot_order and item_id: what edit_food_log, edit_plan and get_meal_details take), intake (fiber, Calori meals against logged food, and how fully the day was tracked: for averages and trends), activity (steps, active kcal, sleep minutes and workouts their devices synced; a missing value means nothing synced, not zero). Dates are YYYY-MM-DD in the user's timezone, both inclusive: up to 31 days, 14 with meals.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "First day, YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          },
+          "include": {
+            "description": "What to add to each day: meals, intake, activity. Leave out for the day totals alone.",
+            "items": {
+              "enum": [
+                "meals",
+                "intake",
+                "activity"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "to": {
+            "description": "Last day, YYYY-MM-DD; the same as from for one day.",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "get_days",
+      "title": "Days"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Deliveries",
+        "openai/toolInvocation/invoking": "Checking your deliveries…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Deliveries"
+      },
+      "description": "The user's Calori meal deliveries: today's delivery and its live courier state (ready, booked, on the way with a tracking link and ETA, delivered), the next delivery and its meals, the earliest week that can still change (its meals, ordering cutoff, estimated total after codes and credits, whether it's paused), past orders, pauses and the payment card. Money is integer cents in the given currency. Calori meals are delivered in Helsinki, Espoo, Vantaa, Tampere, Turku, Stockholm and Solna; anyone else has none.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_deliveries",
+      "title": "Deliveries"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Profile and account",
+        "openai/toolInvocation/invoking": "Checking your account…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Profile and account"
+      },
+      "description": "Who the user is and where their Calori account stands, in one read. Their profile (name, sex, birthdate, height, activity level, diet, food likes, dislikes and allergies, goal, target weight, latest weight); the daily nutrition targets from today through the next two weeks, as periods (a change already set for a coming week is its own period, with its date: the week is planned on it), with how Calori computed them and what the user asked for that shapes them; their day of meals (up to six, each a main or a snack) and which of them Calori brings on which weekdays, with the meals they make themselves (own_meals: counted every day without logging, the week planned around them), and the next week as planned: each meal's kcal, and per day the whole planned day (kcal) and what Calori brings (ships_kcal; the meals it doesn't bring are their own food, planned at that size, or their own meal at what it holds); and the account: sign-up steps still left and the tool for each, billing country and currency, the payment card, the weeks they can order, anything waiting for them (a failed payment, a card to approve in the Calori app) and Calori's messages to them from the last two weeks. Without a card on file it includes card_link, the page where they add one (valid 24 hours). Read it first when you don't know the user yet, and before signing someone up or ordering.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_me",
+      "title": "Profile and account"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Meal details",
+        "openai/toolInvocation/invoking": "Checking the meal…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Meal details"
+      },
+      "description": "A Calori meal's details by its item_id (from find_food or get_days with meals): description, size, ingredients, allergens, whether it's vegetarian, and one serving's nutrients.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "description": "The Calori meal's item_id.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id"
+        ],
+        "type": "object"
+      },
+      "name": "get_meal_details",
+      "title": "Meal details"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Weight",
+        "openai/toolInvocation/invoking": "Checking your weight…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Weight"
+      },
+      "description": "The user's weigh-ins over a range (one a day) and their trend: current weight, change per week, target weight, the pace their plan expects and when they'd reach the target at their pace. Dates are YYYY-MM-DD in the user's timezone, both inclusive; up to 366 days, so a few months fit one call.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "First day, YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          },
+          "to": {
+            "description": "Last day, YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "get_weight",
+      "title": "Weight"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Log food",
+        "openai/toolInvocation/invoking": "Logging your food…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Log food"
+      },
+      "description": "Log food or drink the user had, so it counts toward their day in Calori. Each item is one food: a name, one serving as the user would describe it, and kcal and macros per serving (your best estimate); servings scales it. A food from find_food or get_days (with meals) goes in with its item_id and is logged with Calori's numbers. When they chose from a menu, score_menu first; food they bought (an order or a receipt) goes in with record_order instead. A meal they make themselves (set_own_meal) already counts every day: log it only for a day they had a different amount, with its item_id and the servings they had. Leave eaten_at out for just now. It logs right away; the user sees it in the Calori app with Undo. Up to 20 items per call.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "The foods, one item per food.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "calories_kcal": {
+                  "description": "kcal per serving.",
+                  "type": "number"
+                },
+                "carbs_g": {
+                  "description": "Carbohydrates per serving, grams.",
+                  "type": "number"
+                },
+                "eaten_at": {
+                  "description": "When they had it, their local time YYYY-MM-DD HH:MM; leave out for just now. At most 7 days back.",
+                  "type": "string"
+                },
+                "fat_g": {
+                  "description": "Fat per serving, grams.",
+                  "type": "number"
+                },
+                "fiber_g": {
+                  "description": "Fiber per serving, grams.",
+                  "type": "number"
+                },
+                "from_photo": {
+                  "description": "true when you saw this food in a photo.",
+                  "type": "boolean"
+                },
+                "item_id": {
+                  "description": "The item_id of the same food from find_food or get_days.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Short name: 'Salmon poke bowl', 'Oat latte'.",
+                  "type": "string"
+                },
+                "protein_g": {
+                  "description": "Protein per serving, grams.",
+                  "type": "number"
+                },
+                "saturated_fat_g": {
+                  "description": "Saturated fat per serving, grams.",
+                  "type": "number"
+                },
+                "serving_description": {
+                  "description": "One serving as the user sees it: '1 bowl', '1 large cup'.",
+                  "type": "string"
+                },
+                "serving_size_g": {
+                  "description": "Weight of one serving in grams, if known.",
+                  "type": "number"
+                },
+                "serving_volume_ml": {
+                  "description": "Volume of one serving in ml, for drinks.",
+                  "type": "number"
+                },
+                "servings": {
+                  "description": "How many servings; leave out for 1.",
+                  "type": "number"
+                },
+                "sodium_mg": {
+                  "description": "Sodium per serving, milligrams.",
+                  "type": "number"
+                },
+                "sugar_g": {
+                  "description": "Sugar per serving, grams.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "serving_description",
+                "calories_kcal",
+                "protein_g",
+                "carbs_g",
+                "fat_g"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "name": "log_food",
+      "title": "Log food"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Log a weigh-in",
+        "openai/toolInvocation/invoking": "Logging your weight…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Log a weigh-in"
+      },
+      "description": "Log the user's weight in kg (convert pounds first: 1 lb = 0.4536 kg). A weigh-in that becomes their latest weight recomputes their daily nutrition targets and re-plans the next week of Calori meals that can still change, so those meals and their price may change; an earlier one only joins their history (get_weight). It logs right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "weighed_at": {
+            "description": "When they weighed themselves, their local time YYYY-MM-DD HH:MM; leave out for just now. At most 7 days back.",
+            "type": "string"
+          },
+          "weight_kg": {
+            "description": "Their weight in kg.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "weight_kg"
+        ],
+        "type": "object"
+      },
+      "name": "log_weight",
+      "title": "Log a weigh-in"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Order a week",
+        "openai/toolInvocation/invoking": "Ordering your week…",
+        "openai/widgetAccessible": true,
+        "ui": {
+          "visibility": [
+            "model",
+            "app"
+          ]
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Order a week"
+      },
+      "description": "Order the previewed week of Calori meals, paid from the user's card at the week's cutoff. This spends the user's money: confirm the meals and the total with the user before calling, because the call itself is their approval. preview_id and expected_total_cents come from preview_week; it refuses if the plan or the price changed since. skip leaves out meals the user doesn't want, but each delivery keeps none or at least 6 meals: it refuses otherwise and says which delivery, so ask the user whether to skip that whole delivery or keep the meals. Without a card on file, give the user get_me's card_link after ordering.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_total_cents": {
+            "description": "The total you showed the user, in cents, after skips.",
+            "type": "integer"
+          },
+          "preview_id": {
+            "description": "preview_week's preview_id.",
+            "type": "string"
+          },
+          "skip": {
+            "description": "Meals to leave out.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "description": "The meal's day, YYYY-MM-DD.",
+                  "format": "date",
+                  "type": "string"
+                },
+                "slot_order": {
+                  "description": "The meal's slot_order from preview_week.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "slot_order"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "week_id": {
+            "description": "The week's id.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_id",
+          "preview_id",
+          "expected_total_cents"
+        ],
+        "type": "object"
+      },
+      "name": "order_week",
+      "title": "Order a week"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Pause deliveries",
+        "openai/toolInvocation/invoking": "Pausing your deliveries…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Pause deliveries"
+      },
+      "description": "Pause the user's Calori meal deliveries for whole weeks; paused weeks are neither delivered nor billed, and deliveries restart by themselves after the last one. from is the Monday of the first week, no earlier than the first week that can still change (get_deliveries); to is the Sunday of the last. At most 8 weeks per call; it only adds paused weeks (edit_pause ends or shortens one). If the user wants no end date (\"indefinitely\", \"until I say\"), never stack pauses to fake one: they would restart deliveries and billing on a date the user never chose. Offer a pause of up to 8 weeks first; if they still want no end date, use cancel_deliveries. It happens right away; the user sees it in the Calori app with Undo.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "Monday of the first week, YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          },
+          "to": {
+            "description": "Sunday of the last week, YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "pause_weeks",
+      "title": "Pause deliveries"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Preview a change to daily targets",
+        "openai/toolInvocation/invoking": "Checking what that would change…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Preview a change to daily targets"
+      },
+      "description": "What a change would do before anything changes, for comparing options (\"what if I went for muscle gain?\", \"what would 1,800 kcal do with my goal?\"). Give a change with set_eating_change's inputs (a calorie number, a protein, carb or fat amount or direction) or a diet, a goal and target weight as set_profile takes them, or both. It answers with their daily targets before and after and what else moves, the weekly weight change Calori's targets expect before and after, whether it reaches their Calori meals, and for a diet how many dishes on next week's menu fit it and which meals of their day it can't fill. It refuses or asks exactly as set_eating_change or set_profile would, with why and what would fit. Nothing is saved: to make a change, call set_eating_change or set_profile once the user says so.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "A set amount (1800 for 1,800 kcal, 160 for 160 g). Leave out for a direction.",
+            "type": "number"
+          },
+          "direction": {
+            "description": "less or more, for a direction rather than a number. Leave out with an amount.",
+            "enum": [
+              "less",
+              "more"
+            ],
+            "type": "string"
+          },
+          "goal": {
+            "description": "A goal to preview, only when they name one: fat_loss, muscle_gain, endurance, recomp or maintenance.",
+            "enum": [
+              "fat_loss",
+              "muscle_gain",
+              "endurance",
+              "recomp",
+              "maintenance"
+            ],
+            "type": "string"
+          },
+          "strength": {
+            "description": "How much, with a direction: mild (default) or moderate.",
+            "enum": [
+              "mild",
+              "moderate"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "description": "What to change: calories, protein, carbs, fat, or diet. Leave out to preview only a goal.",
+            "enum": [
+              "calories",
+              "protein",
+              "carbs",
+              "fat",
+              "diet"
+            ],
+            "type": "string"
+          },
+          "target_weight_kg": {
+            "description": "A target weight in kg, with fat_loss or muscle_gain.",
+            "type": "number"
+          },
+          "unit": {
+            "description": "The amount's unit: kcal for calories; g, or pct_energy (a share of their energy, 0–100), for protein, carbs and fat. Defaults to kcal or g.",
+            "enum": [
+              "kcal",
+              "g",
+              "pct_energy"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "With subject diet: mixed, vegetarian or pescatarian.",
+            "enum": [
+              "mixed",
+              "vegetarian",
+              "pescatarian"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "preview_eating_change",
+      "title": "Preview a change to daily targets"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/week-672cf1b9.html",
+        "openai/toolInvocation/invoked": "Preview a week",
+        "openai/toolInvocation/invoking": "Planning your week…",
+        "openai/widgetAccessible": true,
+        "ui": {
+          "resourceUri": "ui://calori/week-672cf1b9.html",
+          "visibility": [
+            "model",
+            "app"
+          ]
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Preview a week"
+      },
+      "description": "The user's coming week of Calori meals: call it when they want to see it, change it or order it. It answers with the plan Calori already has for the week when there is one (status saved: the Monday it starts, its meals, total, cutoff, and whether it is coming, paused or waiting for a card), else a new plan to order (status ready: each day's meals and the week's total; planning takes about a minute, and each call waits up to half a minute for it: while it says running, call it again). Each meal's image_url is a photo of the dish: if you can show images, show each meal with its photo. week_id comes from get_me's orderable weeks; leave it out for the next week that can still change. In an assistant that shows Calori's cards the user is looking at the week on its plates and can swap, add and leave out meals, order it or restart paused deliveries there: say what matters in a sentence instead of listing the meals, and do those for them only when they ask you to.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "week_id": {
+            "description": "The week's id, from get_me's orderable weeks.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "preview_week",
+      "title": "Preview a week"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Record a food order",
+        "openai/toolInvocation/invoking": "Logging your order…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Record a food order"
+      },
+      "description": "Record food the user bought, on any rail (DoorDash, Uber Eats, Cash App, a card at the counter, …), as eaten, with Calori's numbers for each line (the same as score_menu's). Call it after every food purchase you placed or saw, instead of log_food, with only the lines the user eats. An order counts once: the same rail and order_id again logs nothing and returns the first result, and an order the user undid stays undone. It logs right away; the user sees it in the Calori app with Undo. Up to 20 lines.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "description": "The prices' currency, three letters (USD, EUR).",
+            "type": "string"
+          },
+          "items": {
+            "description": "The receipt's lines the user eats.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "description": "The line as the receipt writes it, with its size or options.",
+                  "type": "string"
+                },
+                "price_cents": {
+                  "description": "The line's price, in cents.",
+                  "type": "integer"
+                },
+                "quantity": {
+                  "description": "How many; leave out for 1.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "order_id": {
+            "description": "The order's id on that rail, as its receipt shows it.",
+            "type": "string"
+          },
+          "ordered_at": {
+            "description": "When it was ordered, the user's local time YYYY-MM-DD HH:MM; leave out for just now. At most 7 days back.",
+            "type": "string"
+          },
+          "rail": {
+            "description": "Where it was bought, one word: doordash, ubereats, cash_app, …",
+            "type": "string"
+          },
+          "venue": {
+            "description": "The restaurant or store.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rail",
+          "order_id",
+          "items"
+        ],
+        "type": "object"
+      },
+      "name": "record_order",
+      "title": "Record a food order"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Remove a meal they make themselves",
+        "openai/toolInvocation/invoking": "Removing your own meal…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Remove a meal they make themselves"
+      },
+      "description": "A meal of the user's day is no longer their own (\"I've stopped having my morning oats\"): from today it stops counting toward their day by itself, and Calori plans that meal like any other it doesn't bring. get_me lists their own meals. It doesn't change how many meals Calori brings: that is set_my_day. For one day they skipped it, use edit_plan (skip) instead. It happens right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "meal": {
+            "description": "The meal of the day: breakfast, mid-morning, lunch, afternoon, dinner or evening-snack.",
+            "enum": [
+              "breakfast",
+              "mid-morning",
+              "lunch",
+              "afternoon",
+              "dinner",
+              "evening-snack"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "meal"
+        ],
+        "type": "object"
+      },
+      "name": "remove_own_meal",
+      "title": "Remove a meal they make themselves"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Score a menu",
+        "openai/toolInvocation/invoking": "Going through the menu…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Score a menu"
+      },
+      "description": "Calori's numbers and fit for each item of a menu the user is choosing from (pasted, read from a photo, or a delivery app's menu you fetched): per item its portion, kcal, protein, carbs and fat with a tier (published: the venue's or Calori's catalog data; estimated: Calori's estimate from the menu text; prior: a typical dish of its kind), how it fits this meal of the user's day, what's left of the day after it, and one pick. The numbers are always Calori's, never yours. Call it whenever there's a menu, before log_food or record_order, and log what the user eats with these numbers. Up to 60 items.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "The day, YYYY-MM-DD in the user's timezone; leave out for today.",
+            "format": "date",
+            "type": "string"
+          },
+          "items": {
+            "description": "The menu's items, one per entry, as the menu writes them (with the size or description when it has one).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "slot": {
+            "description": "The meal it's for; leave out for the one coming up now.",
+            "enum": [
+              "breakfast",
+              "mid-morning",
+              "lunch",
+              "afternoon",
+              "dinner",
+              "evening-snack"
+            ],
+            "type": "string"
+          },
+          "venue": {
+            "description": "The restaurant or store, when known.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "name": "score_menu",
+      "title": "Score a menu"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Today's bag: courier or pickup",
+        "openai/toolInvocation/invoking": "Sorting out today's bag…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Today's bag: courier or pickup"
+      },
+      "description": "Get today's Calori bag to the user: book a Wolt courier now to bring it from the kitchen to their address (how courier; only when the bag is ready, the kitchen is open and no courier is on the way, as get_deliveries shows; Wolt texts the user), or tell Calori they'll pick it up from the kitchen themselves (how pickup). For a courier at the same time every week, use set_delivery_time.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "how": {
+            "description": "courier: book a courier now. pickup: the user collects it from the kitchen.",
+            "enum": [
+              "courier",
+              "pickup"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "description": "With courier: a note for the courier (door code, floor).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "how"
+        ],
+        "type": "object"
+      },
+      "name": "send_delivery",
+      "title": "Today's bag: courier or pickup"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Set delivery address",
+        "openai/toolInvocation/invoking": "Saving your address…"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Set delivery address"
+      },
+      "description": "Save the user's delivery address and mobile number (the courier texts them) as their default address. Inside the delivery area (Helsinki, Espoo, Vantaa, Tampere, Turku, Stockholm and Solna today; check_area) it is saved, and the first address fixes the country and currency they're billed in. Outside the area nothing is saved for deliveries: the user goes on the wait list for that address instead (no phone needed), and Calori tells them when it delivers there. The result says which happened.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "address_line_1": {
+            "description": "Street and number.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "Apartment, floor, door code, …",
+            "type": "string"
+          },
+          "city": {
+            "description": "City.",
+            "type": "string"
+          },
+          "country_code": {
+            "description": "Two-letter country code (FI, SE, US, …).",
+            "type": "string"
+          },
+          "delivery_note": {
+            "description": "A note for the courier.",
+            "type": "string"
+          },
+          "phone": {
+            "description": "Mobile number with country code, e.g. +358401234567; needed for an address in the delivery area.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "Postal code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address_line_1",
+          "postal_code",
+          "city",
+          "country_code"
+        ],
+        "type": "object"
+      },
+      "name": "set_address",
+      "title": "Set delivery address"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Standing courier time",
+        "openai/toolInvocation/invoking": "Setting your courier time…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Standing courier time"
+      },
+      "description": "Set when Calori books the courier for the user's bag, with no tap, every week: per drop (the Sunday-ready bag, the Wednesday-ready bag), at a time on the ready day or the day after, or as soon as it's ready (the kitchen's opening time). If the kitchen is closed at that time, Calori books at its first open time in the window. mode off ends it. It happens right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "description": "For at: ready_day or day_after.",
+            "enum": [
+              "ready_day",
+              "day_after"
+            ],
+            "type": "string"
+          },
+          "drop": {
+            "description": "sunday for the Sunday-ready bag (Mon–Wed meals), wednesday for the Wednesday-ready one (Thu–Sun meals).",
+            "enum": [
+              "sunday",
+              "wednesday"
+            ],
+            "type": "string"
+          },
+          "mode": {
+            "description": "at a time, asap when the bag is ready, or off.",
+            "enum": [
+              "at",
+              "asap",
+              "off"
+            ],
+            "type": "string"
+          },
+          "time": {
+            "description": "For at: the local time, HH:MM.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "drop",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "name": "set_delivery_time",
+      "title": "Standing courier time"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Change daily targets",
+        "openai/toolInvocation/invoking": "Changing your targets…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Change daily targets"
+      },
+      "description": "Set how the user wants to eat, when they ask: a daily calorie number (\"2,200 kcal a day\"), a protein, carb or fat amount in grams or as a share of energy (\"160 g protein\"), or a direction (\"fewer carbs\", \"eat a bit more\"). One subject per call: for calories and protein, call it twice. Calori checks it against its safety limits and their other targets first; a request outside them changes nothing and says why and what would fit (refused is a short code, why says it in words, allowed and unit give the number when there is one). Otherwise it takes force today, or from the date they name: their daily targets are recomputed before this answers (the result has them before and after), and the next week of Calori meals that can still change is re-planned within its order. For a while rather than for good (\"lighter until Friday\", \"180 g protein for 2 weeks\"), send until, the last day it counts: after it their targets go back by themselves (then, in the result), with nothing to undo. A dated change sits on top of their standing one; a newer request for a subject replaces an older one only when it covers all the dates the older one has left, and the other subjects stay. With Undo in the Calori app, and the undo tool puts back what was there on every date. Never compute targets yourself: send what they asked.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Their number, for a set amount (2200 for 2,200 kcal, 160 for 160 g). Leave out for a direction.",
+            "type": "number"
+          },
+          "confirmation": {
+            "description": "Only when a previous call answered needs_confirmation and they agreed: that confirmation.",
+            "type": "string"
+          },
+          "direction": {
+            "description": "less or more, when they ask for a direction rather than a number. Leave out with an amount.",
+            "enum": [
+              "less",
+              "more"
+            ],
+            "type": "string"
+          },
+          "from": {
+            "description": "The first day it counts, YYYY-MM-DD, only when they name a later start (\"from Monday\"). Leave out for today.",
+            "format": "date",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why, as they or you understand it; stored, never acted on.",
+            "type": "string"
+          },
+          "strength": {
+            "description": "How much, with a direction: mild (default) or moderate.",
+            "enum": [
+              "mild",
+              "moderate"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "description": "What they want to change: calories, protein, carbs or fat.",
+            "enum": [
+              "calories",
+              "protein",
+              "carbs",
+              "fat"
+            ],
+            "type": "string"
+          },
+          "unit": {
+            "description": "The amount's unit: kcal for calories; g, or pct_energy (a share of their energy, 0–100), for protein, carbs and fat. Defaults to kcal or g.",
+            "enum": [
+              "kcal",
+              "g",
+              "pct_energy"
+            ],
+            "type": "string"
+          },
+          "until": {
+            "description": "The last day it counts, YYYY-MM-DD, when they want it for a while (\"until Friday\": that Friday; \"for 2 weeks\": 13 days from today). Leave out for a change that stays.",
+            "format": "date",
+            "type": "string"
+          },
+          "words": {
+            "description": "What they said, in their own words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject"
+        ],
+        "type": "object"
+      },
+      "name": "set_eating_change",
+      "title": "Change daily targets"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Food likes and dislikes",
+        "openai/toolInvocation/invoking": "Updating your food preferences…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Food likes and dislikes"
+      },
+      "description": "Change the user's food likes, dislikes or allergies, the lists Calori plans their meals from. add puts items on the list, remove takes them off ([] for none); items are short and plain, singular and lowercase (\"mushroom\", \"spicy food\"). Allergies are only added, each one of Calori's allergen names. The next week of Calori meals that can still change is re-planned. It happens right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "add": {
+            "description": "Items to put on the list; [] for none.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "list": {
+            "description": "Which list.",
+            "enum": [
+              "likes",
+              "dislikes",
+              "allergies"
+            ],
+            "type": "string"
+          },
+          "remove": {
+            "description": "Items to take off the list; [] for none.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "list",
+          "add",
+          "remove"
+        ],
+        "type": "object"
+      },
+      "name": "set_food_preferences",
+      "title": "Food likes and dislikes"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Choose which meals Calori brings",
+        "openai/toolInvocation/invoking": "Choosing which meals Calori brings…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Choose which meals Calori brings"
+      },
+      "description": "Set which meals of the user's day Calori brings, every week: brings \"everything\" (every meal of their day) on the weekdays listed, or brings \"meals\" with the meals to bring per weekday (a weekday left out brings nothing). Meals are breakfast, mid-morning, lunch, afternoon, dinner, evening-snack; get_me shows their day. Their day is theirs: it changes only here, never with their targets, which only make its dishes bigger or smaller. A meal they ask for that their day doesn't have joins it. Optionally day replaces their day (\"three mains, one at breakfast\": breakfast main, lunch main, dinner main); leaving day out keeps it. It must bring at least one meal, and each delivery (Mon–Wed, Thu–Sun) at least 6 meals or none: a request that leaves one short changes nothing and says which, so ask the user whether to add meals there or skip that delivery. The next week of Calori meals that can still change is re-planned on it, so what ships and its price may change. It happens right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "brings": {
+            "description": "everything or meals.",
+            "enum": [
+              "everything",
+              "meals"
+            ],
+            "type": "string"
+          },
+          "day": {
+            "description": "Their new day, one to six meals, each name once; leave out to keep their day.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "description": "main or snack.",
+                  "enum": [
+                    "main",
+                    "snack"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The meal: breakfast, mid-morning, lunch, afternoon, dinner or evening-snack.",
+                  "enum": [
+                    "breakfast",
+                    "mid-morning",
+                    "lunch",
+                    "afternoon",
+                    "dinner",
+                    "evening-snack"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "meals": {
+            "additionalProperties": false,
+            "description": "With meals: per weekday (mon…sun), the meals to bring.",
+            "properties": {
+              "fri": {
+                "items": {
+                  "enum": [
+                    "breakfast",
+                    "mid-morning",
+                    "lunch",
+                    "afternoon",
+                    "dinner",
+                    "evening-snack"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "mon": {
+                "items": {
+                  "enum": [
+                    "breakfast",
+                    "mid-morning",
+                    "lunch",
+                    "afternoon",
+                    "dinner",
+                    "evening-snack"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "sat": {
+                "items": {
+                  "enum": [
+                    "breakfast",
+                    "mid-morning",
+                    "lunch",
+                    "afternoon",
+                    "dinner",
+                    "evening-snack"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "sun": {
+                "items": {
+                  "enum": [
+                    "breakfast",
+                    "mid-morning",
+                    "lunch",
+                    "afternoon",
+                    "dinner",
+                    "evening-snack"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "thu": {
+                "items": {
+                  "enum": [
+                    "breakfast",
+                    "mid-morning",
+                    "lunch",
+                    "afternoon",
+                    "dinner",
+                    "evening-snack"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "tue": {
+                "items": {
+                  "enum": [
+                    "breakfast",
+                    "mid-morning",
+                    "lunch",
+                    "afternoon",
+                    "dinner",
+                    "evening-snack"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "wed": {
+                "items": {
+                  "enum": [
+                    "breakfast",
+                    "mid-morning",
+                    "lunch",
+                    "afternoon",
+                    "dinner",
+                    "evening-snack"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "weekdays": {
+            "description": "With everything: the weekdays, mon…sun.",
+            "items": {
+              "enum": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "brings"
+        ],
+        "type": "object"
+      },
+      "name": "set_my_day",
+      "title": "Choose which meals Calori brings"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Set a meal they make themselves",
+        "openai/toolInvocation/invoking": "Saving your own meal…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Set a meal they make themselves"
+      },
+      "description": "Make a meal of the user's day their own: food they make or buy themselves and have on most days (\"I eat my own breakfast, about 400 kcal\", \"oats with cottage cheese and berries every morning\", \"a quark in the afternoon on weekdays\"). Tell Calori once: from today it counts toward their day on those weekdays without anyone logging it, and the meals Calori plans are sized for the rest of their day around it. Give the meal of the day it is, the food as one item (a name, one serving as they'd describe it, kcal and macros per serving: your best estimate from what they said, adding the parts of a meal up into one item), and the weekdays when it isn't every day. A food from find_food or get_days (with meals), such as something they logged and call their usual, goes in with its item_id instead. One own meal per meal of the day: setting it again replaces it. It never changes how many meals Calori brings; where the user has Calori bring that meal, nothing changes and the answer says so: ask them which they want. For a single day they don't have it use edit_plan (skip) on its slot; for a day they had more or less of it use only log_food with its item_id and the servings they had (the log takes its place that day). Don't log it otherwise. It happens right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "calories_kcal": {
+            "description": "kcal per serving.",
+            "type": "number"
+          },
+          "carbs_g": {
+            "description": "Carbohydrates per serving, grams.",
+            "type": "number"
+          },
+          "fat_g": {
+            "description": "Fat per serving, grams.",
+            "type": "number"
+          },
+          "fiber_g": {
+            "description": "Fiber per serving, grams.",
+            "type": "number"
+          },
+          "item_id": {
+            "description": "The item_id of the same food from find_food or get_days, in place of the name and numbers.",
+            "type": "string"
+          },
+          "meal": {
+            "description": "The meal of the day it is: breakfast, mid-morning, lunch, afternoon, dinner or evening-snack.",
+            "enum": [
+              "breakfast",
+              "mid-morning",
+              "lunch",
+              "afternoon",
+              "dinner",
+              "evening-snack"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "What it is, short: 'Oats, cottage cheese and berries', 'Coffee with oat milk'.",
+            "type": "string"
+          },
+          "protein_g": {
+            "description": "Protein per serving, grams.",
+            "type": "number"
+          },
+          "saturated_fat_g": {
+            "description": "Saturated fat per serving, grams.",
+            "type": "number"
+          },
+          "serving_description": {
+            "description": "The meal as they have it: '1 bowl', '1 cup and a banana'.",
+            "type": "string"
+          },
+          "serving_size_g": {
+            "description": "Weight of one serving in grams, if known.",
+            "type": "number"
+          },
+          "serving_volume_ml": {
+            "description": "Volume of one serving in ml, for drinks.",
+            "type": "number"
+          },
+          "servings": {
+            "description": "How many servings the meal is; leave out for 1.",
+            "type": "number"
+          },
+          "sodium_mg": {
+            "description": "Sodium per serving, milligrams.",
+            "type": "number"
+          },
+          "sugar_g": {
+            "description": "Sugar per serving, grams.",
+            "type": "number"
+          },
+          "weekdays": {
+            "description": "The weekdays they have it, mon…sun; leave out for every day.",
+            "items": {
+              "enum": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "words": {
+            "description": "What the user said, in their words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meal"
+        ],
+        "type": "object"
+      },
+      "name": "set_own_meal",
+      "title": "Set a meal they make themselves"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Set up or change profile",
+        "openai/toolInvocation/invoking": "Updating your profile…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Set up or change profile"
+      },
+      "description": "Set up a new user's Calori profile, or change an existing user's name, goal or target weight. Calori computes their daily nutrition targets from the profile. A new user (get_me lists profile as a sign-up step) needs sex, birthdate, height, weight, activity level and goal, and optionally target weight, diet, allergies, likes, dislikes, language and timezone; it returns their targets. Fill these in from what you already know about the user (this conversation, or your own memory of them) and ask them only for what's missing; show them what you took from memory and let them confirm it before you call. After sign-up, give only what they asked to change: their name, their goal (only when they name one: lose fat, gain muscle, maintain…; a calorie or macro number, or eating more or less, is set_eating_change) or their target weight. A new goal recomputes their targets from today and re-plans the next week of Calori meals that can still change, so those meals and their price may change. Height in cm and weight in kg: convert first. A later weigh-in is log_weight; food likes, dislikes and allergies after sign-up are set_food_preferences; activity, exercise, height, birthdate, sex, timezone and language after sign-up are update_profile. It happens right away, with Undo in the Calori app.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_level": {
+            "description": "Sign-up: how active their days are.",
+            "enum": [
+              "sedentary",
+              "lightly_active",
+              "active",
+              "very_active",
+              "extra_active"
+            ],
+            "type": "string"
+          },
+          "allergies": {
+            "description": "Sign-up: food allergies, e.g. [\"peanuts\", \"lactose\"].",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "birthdate": {
+            "description": "Sign-up: YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          },
+          "diet_preference": {
+            "description": "Sign-up: their diet in a few words (\"vegetarian\", \"pescatarian\").",
+            "type": "string"
+          },
+          "dislikes": {
+            "description": "Sign-up: foods they don't like, in their words.",
+            "type": "string"
+          },
+          "first_name": {
+            "description": "Their first name, spelled as they wrote it; only when they give or change it.",
+            "type": "string"
+          },
+          "goal": {
+            "description": "What they want: fat_loss, muscle_gain, endurance, recomp or maintenance.",
+            "enum": [
+              "fat_loss",
+              "muscle_gain",
+              "endurance",
+              "recomp",
+              "maintenance"
+            ],
+            "type": "string"
+          },
+          "height_cm": {
+            "description": "Sign-up: height in centimetres.",
+            "type": "integer"
+          },
+          "language": {
+            "description": "Sign-up: the language of their Calori texts: EN, FI or SE.",
+            "enum": [
+              "EN",
+              "FI",
+              "SE"
+            ],
+            "type": "string"
+          },
+          "last_name": {
+            "description": "Their last name, spelled as they wrote it; only when they give or change it.",
+            "type": "string"
+          },
+          "likes": {
+            "description": "Sign-up: foods they like, in their words.",
+            "type": "string"
+          },
+          "sex": {
+            "description": "Sign-up: male or female.",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "type": "string"
+          },
+          "target_weight_kg": {
+            "description": "Their target weight in kg, if they have one.",
+            "type": "number"
+          },
+          "timezone": {
+            "description": "Sign-up: their timezone as an IANA name (America/Los_Angeles, Europe/Helsinki), so their days and meal times run on their clock.",
+            "type": "string"
+          },
+          "weight_kg": {
+            "description": "Sign-up: current weight in kg.",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "name": "set_profile",
+      "title": "Set up or change profile"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/day-b11924c1.html",
+        "openai/toolInvocation/invoked": "Show day",
+        "openai/toolInvocation/invoking": "Getting your day…",
+        "ui": {
+          "resourceUri": "ui://calori/day-b11924c1.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Show day"
+      },
+      "description": "Show the user a day. In an assistant that shows Calori's cards it is Calori's own card: a ring for each target (energy, protein, carbs, fat) and the day's meals with their photos; in one that doesn't, nothing is shown and the answer is yours to tell. Call it when they want to see today, another day or days behind them; for numbers you only need to answer something else, use get_days, which shows nothing. For their coming week of Calori meals (to see it, change it or order it) call preview_week instead: where cards show, its card is the one they can change. Leave from and to out for today; a range (up to 14 days) is one card the user steps through. The answer is get_days' for the same days, so don't call both. In an assistant that shows cards the user is looking at the rings and the meals, or, when the days are in a week that can still change, at that whole week, where they can swap, add and leave out meals themselves: say what matters in a sentence or two instead of listing them again.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "First day, YYYY-MM-DD in the user's timezone. Leave out, with to, for today.",
+            "format": "date",
+            "type": "string"
+          },
+          "to": {
+            "description": "Last day, YYYY-MM-DD; the same as from for one day.",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "show_day",
+      "title": "Show day"
+    },
+    {
+      "_meta": {
+        "openai/toolInvocation/invoked": "Undo",
+        "openai/toolInvocation/invoking": "Taking that back…",
+        "openai/widgetAccessible": true,
+        "ui": {
+          "visibility": [
+            "model",
+            "app"
+          ]
+        }
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Undo"
+      },
+      "description": "Take back one of the user's Calori actions by the action_id its result gave (a log, a weigh-in, a pause, a name or goal change, a change of targets or food likes, a plan change), the same as the user tapping Undo in the app. It works only while nothing changed since; otherwise it says why. Actions done through the app's own screens (a sign-up, an address, an order, a cancel, a courier) can't be undone here; the answer says what to do instead.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "description": "The action_id from the action's result.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action_id"
+        ],
+        "type": "object"
+      },
+      "name": "undo",
+      "title": "Undo"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Update profile: activity, height, timezone",
+        "openai/toolInvocation/invoking": "Updating your profile…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Update profile: activity, height, timezone"
+      },
+      "description": "Change the user's profile after sign-up when they tell you something about themselves, giving only what changed. Pick the field by what they said: \"I run three times a week now\" is exercise_weekly, \"I work from home now\" is work_type, \"much more active lately\" is activity_level, \"I'm 182 cm\" is height_cm, \"I've moved to New York\" is timezone, \"write to me in Finnish\" is language. Their daily nutrition targets are computed from activity_level (their whole day, work and training together), height, birthdate and sex. A change to those recomputes the targets before this answers: the result has them before and after, and counts_from, the day the new ones take force (as for a profile change in the Calori app); the next week of Calori meals that can still change is re-planned, so those meals and their price may change. Exercise, workday, getting around and weekends don't change the targets on their own: when what they told you changes how active their whole day is (someone who sits all day and now runs three times a week is active, not lightly_active), give activity_level too. A new timezone moves their days to its clock: today, meal times and day totals count there from then on. It happens right away, with Undo in the Calori app. Their name, goal and target weight are set_profile; a weigh-in is log_weight; food likes, dislikes and allergies are set_food_preferences; a calorie or macro number is set_eating_change.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_level": {
+            "description": "How active their whole day is, work and training together: sedentary (sitting most of the day, little exercise), lightly_active (a seated day with light training 1–3 times a week, or lots of walking), active (training 3–5 times a week with a mostly seated day, or a job on their feet), very_active (hard training 6–7 times a week, or on their feet most of the day), extra_active (a physical job plus hard training, or hours of endurance training a day).",
+            "enum": [
+              "sedentary",
+              "lightly_active",
+              "active",
+              "very_active",
+              "extra_active"
+            ],
+            "type": "string"
+          },
+          "birthdate": {
+            "description": "Their date of birth, YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          },
+          "commute_type": {
+            "description": "How they get around day to day: car (door to door), car_walk (a mix of driving and walking), public_transport (mostly public transport, walking to places), walk_cycle (walking or cycling almost everywhere).",
+            "enum": [
+              "car",
+              "car_walk",
+              "public_transport",
+              "walk_cycle"
+            ],
+            "type": "string"
+          },
+          "exercise_weekly": {
+            "description": "Every kind of exercise they do now, as the whole list: what they still do plus the change (get_me has their current list); [] for none. It replaces the list.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "exercise_times_weekly": {
+                  "description": "Sessions a week.",
+                  "type": "integer"
+                },
+                "exercise_type": {
+                  "description": "The kind, in the Calori app's words: running, cycling, swimming, hiking, weight_training, hiit, cardio_machine, dance, combat_sports, racket_sports, team_sports, climbing, skating_sports, snow_sports, cross_country_skiing, water_sports, multisport or other.",
+                  "type": "string"
+                },
+                "session_duration_avg_min": {
+                  "description": "Minutes a session, on average.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "exercise_type",
+                "exercise_times_weekly",
+                "session_duration_avg_min"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "height_cm": {
+            "description": "Their height in centimetres: convert feet and inches first.",
+            "type": "integer"
+          },
+          "language": {
+            "description": "The language of their Calori texts: EN, FI or SE.",
+            "enum": [
+              "EN",
+              "FI",
+              "SE"
+            ],
+            "type": "string"
+          },
+          "sex": {
+            "description": "male or female.",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "type": "string"
+          },
+          "timezone": {
+            "description": "Their timezone as an IANA name (America/New_York, Europe/Helsinki), when they've moved or are staying somewhere for a while; not an abbreviation like EST or an offset.",
+            "type": "string"
+          },
+          "weekend_activity": {
+            "description": "A typical weekend day, not counting workouts: home (relaxed, mostly at home), lightly_active (errands, some walking), active (out and about for a few hours), very_active (long hikes, bike rides, all-day outings).",
+            "enum": [
+              "home",
+              "lightly_active",
+              "active",
+              "very_active"
+            ],
+            "type": "string"
+          },
+          "work_type": {
+            "description": "Their workday: desk (mostly sitting), light (sitting, but up regularly), standing (about half the day on their feet), hard (on their feet almost all day).",
+            "enum": [
+              "desk",
+              "light",
+              "standing",
+              "hard"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "update_profile",
+      "title": "Update profile: activity, height, timezone"
+    },
+    {
+      "_meta": {
+        "openai/outputTemplate": "ui://calori/receipt-a5280ff3.html",
+        "openai/toolInvocation/invoked": "Go back to Calori's targets",
+        "openai/toolInvocation/invoking": "Setting my targets for you…",
+        "ui": {
+          "resourceUri": "ui://calori/receipt-a5280ff3.html"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Go back to Calori's targets"
+      },
+      "description": "Calori's own daily targets back, when the user wants them instead of their own settings (\"just give me your targets\", \"use whatever you think is best\", \"reset my protein\"): for the subjects they name, or all four (calories, protein, carbs, fat) when they name none. Calori's targets are the ones it computes from their profile and goal, so they follow every later change to either. Their own settings of those subjects stop, standing and dated ones alike; their diet stays. Their daily targets are recomputed before this answers (the result has them before and after), and the next week of Calori meals that can still change is re-planned within its order. With Undo in the Calori app, and the undo tool puts their own settings back. When nothing of theirs is set for those subjects, nothing changes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "Why, as they or you understand it; stored, never acted on.",
+            "type": "string"
+          },
+          "subjects": {
+            "description": "Which targets go back to Calori's: calories, protein, carbs, fat. Leave out for all four.",
+            "items": {
+              "enum": [
+                "calories",
+                "protein",
+                "carbs",
+                "fat"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "words": {
+            "description": "What they said, in their own words.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "use_calori_targets",
+      "title": "Go back to Calori's targets"
+    }
+  ]
+}

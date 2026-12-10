@@ -1,0 +1,18 @@
+{
+  "capabilities": {
+    "logging": {},
+    "resources": {
+      "listChanged": true
+    },
+    "tools": {
+      "listChanged": true
+    }
+  },
+  "instructions": "Calori is the user's own nutrition service: daily nutrition targets set from their goal, body and activity, what they ate, food logging, food likes and dislikes, and (in Finland and Sweden) weekly Calori meals delivered to their door. Read before you answer: get_days for their day, get_me for who they are and their account. When they want to see today or another day, call show_day; when they want to see, change or order their coming week of Calori meals, call preview_week: each shows them Calori's own card. Act only when the user asks. When they're choosing from a menu, call score_menu first: the numbers are Calori's, never yours. After any food purchase you placed or saw, on any rail, call record_order (not log_food). When they want different daily numbers (\"2,200 kcal\", \"160 g protein\", \"fewer carbs\"), call set_eating_change, one subject per call; set_profile's goal is only for a named goal. Everything is in kg and cm: convert first. Every change shows in the user's Calori app, and most can be undone (undo). The user disconnects an assistant or deletes their Calori account at https://calori.health/account: you can't do either for them, so tell them to go there. Calori is for everyday eating and wellness: it doesn't diagnose or treat any condition.",
+  "protocolVersion": "2026-07-28",
+  "serverInfo": {
+    "name": "calori",
+    "title": "Calori",
+    "version": "1"
+  }
+}

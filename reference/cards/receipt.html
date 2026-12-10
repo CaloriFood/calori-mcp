@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calori</title>
+<style>
+/* What every Calori card shares: the app's faces, inks and surfaces
+   (its daybreak and orangeWave themes), so a
+   card in someone else's chat reads as Calori's. The host's own style
+   variables are not used: a card is Calori's, in the host's light or dark. */
+@font-face {
+  font-family: "FK Grotesk Neue";
+  src: url("https://calori.health/fonts/FKGroteskNeue.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "FK Grotesk Mono";
+  src: url("https://calori.health/fonts/FKGroteskMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --sans: "FK Grotesk Neue", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "FK Grotesk Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ink: #000000;
+  --ink-2: #454545;
+  --muted: rgba(0, 0, 0, 0.55);
+  --line: rgba(0, 0, 0, 0.12);
+  --track: rgba(0, 0, 0, 0.16);
+  --fill: rgba(0, 0, 0, 0.1);
+  --tray: rgba(0, 0, 0, 0.06);
+  --page: #f0ede7;
+  --card: #f7f6f3;
+  --edge: rgba(0, 0, 0, 0.08);
+  --error: #b23b22;
+  /* The host's scheme, as its theme says it: a frame whose scheme differs
+     from its embedder's gets an opaque backdrop from the browser. */
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink: #f7f6f3;
+  --ink-2: rgba(247, 246, 243, 0.72);
+  --muted: rgba(247, 246, 243, 0.55);
+  --line: rgba(247, 246, 243, 0.1);
+  --track: rgba(247, 246, 243, 0.16);
+  --fill: rgba(247, 246, 243, 0.1);
+  --tray: rgba(247, 246, 243, 0.06);
+  --page: #0d0b07;
+  --card: #17140e;
+  --edge: rgba(247, 246, 243, 0.1);
+  --error: #e5453b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body {
+  font: 400 15px/20px var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] { display: none !important; }
+.mono { font-family: var(--mono); font-variant-ligatures: none; font-variant-numeric: tabular-nums; word-spacing: -0.25em; }
+.mark { display: block; flex: none; fill: currentColor; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The sky a card sits under (the app's Today page: its mesh, as a plain
+   gradient, with its grain), and the card's edge. */
+:root {
+  --sky-light: #ffd8b1;
+  --sky-light-0: rgba(255, 216, 177, 0);
+  --sky-1: #ffdcbe;
+  --sky-2: #fbe3d0;
+  --sky-3: #f3e9e2;
+  --glow: rgba(247, 246, 243, 0.95);
+  --plate-shadow: rgba(60, 28, 8, 0.28);
+}
+:root[data-theme="dark"] {
+  --sky-light: #411e05;
+  --sky-light-0: rgba(65, 30, 5, 0);
+  --sky-1: #26150b;
+  --sky-2: #1c120b;
+  --sky-3: #120e0b;
+  --glow: rgba(247, 246, 243, 0.3);
+  --plate-shadow: rgba(0, 0, 0, 0.6);
+}
+.sky {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(95% 120px at 55% 0%, var(--sky-light) 0%, var(--sky-light-0) 100%),
+    linear-gradient(180deg, var(--sky-1) 0, var(--sky-2) 90px, var(--sky-3) 170px, var(--page) 260px);
+}
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  pointer-events: none;
+}
+.sky > .grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent);
+  mask-image: linear-gradient(180deg, #000 40%, transparent);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .sky > .grain { opacity: 0.06; filter: invert(1); }
+.sky > :not(.grain) { position: relative; }
+/* A meal as the app shows it: its cut-out plate, or a round photo. A
+   cut-out is 640 by 481 with its plate 415 wide in the middle: this size
+   and place put the plate's rim on the square's edges. */
+.plate { position: relative; aspect-ratio: 1; }
+.plate img { position: absolute; display: block; max-width: none; }
+.plate img.cutout { width: 154%; left: -27%; top: -5.6%; filter: drop-shadow(1px 3px 4px var(--plate-shadow)); }
+.plate img.photo { inset: 4%; width: 92%; height: 92%; border-radius: 50%; object-fit: cover; box-shadow: 1px 3px 6px var(--plate-shadow); }
+/* Full screen: the card in the middle of Calori's page. */
+:root[data-mode="fullscreen"] body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--page);
+  padding: calc(24px + var(--safe-top, 0px)) calc(16px + var(--safe-right, 0px)) calc(24px + var(--safe-bottom, 0px)) calc(16px + var(--safe-left, 0px));
+}
+:root[data-mode="fullscreen"] body > main { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* The receipt: one line saying what Calori changed, and Undo. The Calori
+   tab's receipt line, in someone else's chat.
+   It is as wide as its words: the details are the assistant's to tell. */
+.receipt {
+  width: fit-content;
+  max-width: min(100%, 440px);
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  padding: 6px 6px 6px 16px;
+}
+.line { display: flex; align-items: center; gap: 9px; min-height: 32px; }
+.line .mark { width: 8px; height: 18px; }
+.title { flex: none; font-size: 14px; line-height: 20px; font-weight: 500; }
+.what { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title, .what { transition: color 0.25s; }
+.undo {
+  flex: none;
+  height: 32px;
+  margin-left: 6px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--fill);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  transition: opacity 0.15s;
+}
+.undo:active { opacity: 0.6; }
+.undo[disabled] { color: var(--muted); cursor: default; }
+.state { flex: none; margin-left: 6px; padding-right: 10px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.plain { padding-right: 16px; }
+.undone .title, .undone .what { color: var(--muted); text-decoration: line-through; }
+.note { padding: 2px 10px 6px 17px; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.noted { border-radius: 16px; }
+.waiting .title { width: 72px; height: 10px; border-radius: 5px; background: var(--fill); animation: wait 1.2s ease-in-out infinite alternate; }
+.waiting { padding-right: 16px; }
+@keyframes wait { from { opacity: 0.4; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<main class="receipt waiting" id="card">
+  <div class="line" id="line"><span class="title" id="title"></span><span class="what" id="what"></span></div>
+  <p class="note" id="note" role="status" hidden></p>
+</main>
+<script>
+// What every Calori card shares: the MCP Apps bridge to the host (JSON-RPC
+// over postMessage, SEP-1865), by hand, since it is this small: the
+// ui/initialize handshake, the tool's result, the host's theme and display
+// mode, the card's size, and a tool call through the host. A card never
+// holds a token and never calls Calori itself.
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var pending = {};
+  var nextId = 1;
+  var notified = {};
+  var context = {};
+
+  function post(message) {
+    window.parent.postMessage(message, "*");
+  }
+  function request(method, params) {
+    return new Promise(function (resolve, reject) {
+      var id = nextId++;
+      pending[id] = { resolve: resolve, reject: reject };
+      post({ jsonrpc: "2.0", id: id, method: method, params: params || {} });
+    });
+  }
+  function notify(method, params) {
+    post({ jsonrpc: "2.0", method: method, params: params || {} });
+  }
+
+  window.addEventListener("message", function (event) {
+    var m = event.data;
+    if (event.source !== window.parent || !m || m.jsonrpc !== "2.0") return;
+    // What the host sends, in its console: how a card that shows nothing
+    // is told from a host that sends it nothing.
+    console.info("[Calori card] host:", m.method || "answer " + m.id + (m.error ? " (error: " + m.error.message + ")" : ""));
+    if (m.method === undefined) {
+      var waiting = pending[m.id];
+      if (!waiting) return;
+      delete pending[m.id];
+      if (m.error) waiting.reject(new Error(m.error.message || "refused"));
+      else waiting.resolve(m.result || {});
+      return;
+    }
+    if (m.id !== undefined) {
+      // The host's own requests: a ping, and the word before it takes the card down.
+      if (m.method === "ping" || m.method === "ui/resource-teardown") post({ jsonrpc: "2.0", id: m.id, result: {} });
+      else post({ jsonrpc: "2.0", id: m.id, error: { code: -32601, message: "Method not found" } });
+      return;
+    }
+    if (notified[m.method]) notified[m.method](m.params || {});
+  });
+
+  // The host's light or dark, its display mode and its safe area, on <html>
+  // for the styles. Before the host answers, the browser's own preference.
+  function applyContext(changed) {
+    for (var key in changed) context[key] = changed[key];
+    var dark = context.theme ? context.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    root.setAttribute("data-mode", context.displayMode || "inline");
+    var inset = context.safeAreaInsets || {};
+    ["top", "right", "bottom", "left"].forEach(function (side) {
+      root.style.setProperty("--safe-" + side, (inset[side] || 0) + "px");
+    });
+  }
+  applyContext({});
+
+  // The card's size, sent whenever it changes: the host sizes the frame to it.
+  function watchSize() {
+    var last = "";
+    var scheduled = false;
+    function send() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(function () {
+        scheduled = false;
+        var was = root.style.height;
+        root.style.height = "max-content";
+        var height = Math.ceil(root.getBoundingClientRect().height);
+        root.style.height = was;
+        var width = Math.ceil(window.innerWidth);
+        if (width + "x" + height === last) return;
+        last = width + "x" + height;
+        notify("ui/notifications/size-changed", { width: width, height: height });
+      });
+    }
+    send();
+    var observer = new ResizeObserver(send);
+    observer.observe(root);
+    observer.observe(document.body);
+  }
+
+  // The language a card's words are in: Calori's for the user when the
+  // result says it, else the host's.
+  function language(lang) {
+    if (lang === "EN" || lang === "FI" || lang === "SE") return lang;
+    var locale = String(context.locale || navigator.language || "").toLowerCase();
+    if (locale.indexOf("fi") === 0) return "FI";
+    if (locale.indexOf("sv") === 0) return "SE";
+    return "EN";
+  }
+
+  window.calori = {
+    // start connects the card: name is the card's, modes the display modes it
+    // lays out for, onResult gets the tool's result (CallToolResult),
+    // onInput the tool's arguments ({arguments}) when the host sends them,
+    // onContext runs when the host's context changes.
+    start: function (options) {
+      notified["ui/notifications/tool-result"] = options.onResult;
+      if (options.onInput) notified["ui/notifications/tool-input"] = options.onInput;
+      notified["ui/notifications/tool-cancelled"] = function () {
+        options.onResult({ isError: true, content: [] });
+      };
+      notified["ui/notifications/host-context-changed"] = function (changed) {
+        applyContext(changed);
+        if (options.onContext) options.onContext(context);
+      };
+      request("ui/initialize", {
+        appInfo: { name: "calori-" + options.name, version: "1" },
+        appCapabilities: { availableDisplayModes: options.modes },
+        protocolVersion: "2026-01-26",
+      }).then(function (result) {
+        applyContext(result.hostContext || {});
+        if (options.onContext) options.onContext(context);
+        notify("ui/notifications/initialized");
+        watchSize();
+      }, function (refused) {
+        console.warn("[Calori card] the host refused ui/initialize:", refused && refused.message);
+      });
+    },
+    // callTool runs one of Calori's tools through the host, as the user.
+    callTool: function (name, args) {
+      return request("tools/call", { name: name, arguments: args });
+    },
+    // openLink asks the host to open a page of Calori's in the browser.
+    openLink: function (url) {
+      return request("ui/open-link", { url: url });
+    },
+    // money is an amount in cents as the user's language writes it.
+    money: function (cents, currency, lang) {
+      return new Intl.NumberFormat(this.locale(lang), { style: "currency", currency: String(currency || "EUR").toUpperCase() }).format(cents / 100);
+    },
+    // tellModel leaves a note the model reads on its next turn.
+    tellModel: function (text) {
+      request("ui/update-model-context", { content: [{ type: "text", text: text }] }).catch(function () {});
+    },
+    // cardData is what only the card reads from a result.
+    cardData: function (result) {
+      return (result._meta && result._meta["calori/card"]) || {};
+    },
+    language: language,
+    locale: function (lang) {
+      return { EN: "en-GB", FI: "fi-FI", SE: "sv-SE" }[lang];
+    },
+    // number is a whole number as the app writes it: "1 840".
+    number: function (n) {
+      return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+    },
+    // el makes an element: el("li", "row", "text") or el("li", "row", [children]).
+    el: function (tag, className, content) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (typeof content === "string") node.textContent = content;
+      else if (content) content.forEach(function (child) { if (child) node.appendChild(child); });
+      return node;
+    },
+    // svg makes an inline SVG from markup Calori wrote (never from data).
+    svg: function (className, viewBox, markup) {
+      var holder = document.createElement("div");
+      holder.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="' + className + '" viewBox="' + viewBox + '" aria-hidden="true">' + markup + "</svg>";
+      return holder.firstChild;
+    },
+    // The app's nutrient glyphs: outlines, each in its own box.
+    glyphs: {
+      kcal: { box: 23, size: 16, d: "M18.1433 12.444C18.1433 18.144 12.5533 22.564 6.57334 20.504C3.04334 19.294 0.903341 15.874 1.00334 12.144C1.08334 9.47402 2.16331 7.13399 4.29331 5.03399C4.49331 4.84399 4.82334 4.85399 5.00334 5.06399L6.09336 6.30399C6.11336 6.32399 6.12335 6.34399 6.14335 6.35399C7.06335 7.27399 8.53332 7.41399 9.64332 6.59399C10.3433 6.08399 10.7033 5.22399 10.7033 4.35399V1.49399C10.7033 1.08399 11.1733 0.853985 11.4933 1.11399C14.2033 3.33399 18.1433 7.41399 18.1433 12.444Z" },
+      protein_g: { box: 20, size: 16, d: "M4.41421 17.9706C4.78928 17.5955 5 17.0868 5 16.5563C5 16.0259 4.78928 15.5172 4.41421 15.1421L1.58578 12.3137C1.21071 11.9386 0.999995 11.4299 0.999995 10.8995C0.999995 10.3691 1.21071 9.86035 1.58578 9.48528C1.96085 9.11021 2.46956 8.89949 3 8.89949C3.53043 8.89949 4.03914 9.11021 4.41421 9.48528L9.36396 14.435C9.73903 14.8101 10.2477 15.0208 10.7782 15.0208C11.3086 15.0208 11.8173 14.8101 12.1924 14.435C12.5675 14.06 12.7782 13.5512 12.7782 13.0208C12.7782 12.4904 12.5675 11.9817 12.1924 11.6066L7.24264 6.65685C6.86756 6.28178 6.65685 5.77307 6.65685 5.24264C6.65685 4.7122 6.86756 4.2035 7.24264 3.82842C7.61771 3.45335 8.12642 3.24264 8.65685 3.24264C9.18728 3.24264 9.69599 3.45335 10.0711 3.82842L15.0208 8.77817C15.3959 9.15324 15.9046 9.36396 16.435 9.36396C16.9655 9.36396 17.4742 9.15324 17.8492 8.77817C18.2243 8.4031 18.435 7.89439 18.435 7.36396C18.435 6.83353 18.2243 6.32482 17.8492 5.94974L15.7279 3.82842C15.3528 3.45335 15.1421 2.94464 15.1421 2.41421C15.1421 1.88378 15.3528 1.37507 15.7279 0.999997" },
+      carbs_g: { box: 26, size: 14, d: "M2.2778 22.8609L16.2869 8.85175 M2.02405 9.07952L4.00131 6.2557L6.82513 8.23296C8.03178 9.08141 8.85309 10.3734 9.10923 11.8261C9.36538 13.2788 9.03549 14.7737 8.19179 15.9837L6.21454 18.8075L3.39072 16.8303C2.18407 15.9818 1.36276 14.6898 1.10661 13.2372C0.850468 11.7845 1.18035 10.2895 2.02405 9.07952Z M9.30785 3.68753L11.5393 1.29458L13.9323 3.52605C14.9543 4.48291 15.5556 5.80576 15.6045 7.20498C15.6533 8.60421 15.1458 9.96578 14.193 10.9916L11.9615 13.3846L9.56855 11.1531C8.54648 10.1962 7.94519 8.87338 7.89633 7.47416C7.84747 6.07494 8.35502 4.71336 9.30785 3.68753Z M21.5214 1L24.1387 1V3.61725C24.1387 5.00553 23.5872 6.33694 22.6055 7.3186C21.6239 8.30026 20.2924 8.85175 18.9042 8.85175H16.2869V6.2345C16.2869 4.84622 16.8384 3.51481 17.8201 2.53315C18.8017 1.55149 20.1331 1 21.5214 1Z M16.8749 18.8383L18.5996 21.8255L15.6124 23.5502C14.3327 24.2857 12.8137 24.4841 11.3881 24.1021C9.96237 23.7201 8.74613 22.7887 8.00563 21.512L6.28096 18.5247L9.26817 16.8001C10.5479 16.0646 12.0668 15.8662 13.4925 16.2482C14.9182 16.6302 16.1344 17.5615 16.8749 18.8383Z M21.6126 11.2064L23.8441 13.5993L21.4511 15.8308C20.4253 16.7836 19.0637 17.2912 17.6645 17.2423C16.2653 17.1935 14.9424 16.5922 13.9856 15.5701L11.7541 13.1772L14.147 10.9457C15.1729 9.99286 16.5344 9.48531 17.9337 9.53417C19.3329 9.58303 20.6557 10.1843 21.6126 11.2064Z" },
+      fat_g: { box: 22, size: 16, d: "M16.1222 14.0087C16.1222 15.6487 15.5322 17.2387 14.4522 18.4887C14.4522 18.4887 14.4521 18.4887 14.4421 18.4887C13.0421 20.1087 10.9421 20.9987 8.56215 20.9987C7.35215 20.9987 6.25214 20.8087 5.26214 20.4387C2.48214 19.4187 0.932257 17.0687 1.00226 13.9987C1.06226 11.8487 2.10219 10.4687 3.18219 8.98877C4.51219 7.20877 5.89221 5.36877 5.83221 1.71877C5.83221 1.45877 5.9622 1.21877 6.1922 1.08877C6.4122 0.968772 6.69215 0.968772 6.91215 1.09877C7.30215 1.30877 16.1222 6.61877 16.1222 14.0087Z" },
+    },
+    // The C of Calori's wordmark (calori.health, calori-c-dna.svg).
+    mark: '<path d="M146.068 111.366C151.015 111.366 155 107.379 155 102.43V45.9214C155 40.9718 151.015 36.9846 146.068 36.9846H131.09C123.945 36.9846 118.036 31.0726 118.036 23.9231V8.93681C118.036 3.98719 114.051 0 109.105 0H45.758C40.9486 0 36.9636 3.98719 36.9636 8.93681V23.9231C36.9636 31.0726 31.055 36.9846 23.9096 36.9846H8.93174C3.98493 36.9846 0 40.9718 0 45.9214V102.43C0 107.379 3.98493 111.366 8.93174 111.366H28.4441C33.391 111.366 37.3759 107.379 37.3759 102.43V50.5961C37.3759 43.4466 43.2846 37.5346 50.43 37.5346H104.433C111.578 37.5346 117.487 43.4466 117.487 50.5961V102.43C117.487 107.379 121.472 111.366 126.418 111.366H146.068Z"/><path d="M118.036 309.077C118.036 301.927 123.945 296.015 131.09 296.015H146.068C151.015 296.015 155 292.028 155 287.079V230.57C155 225.621 151.015 221.634 146.068 221.634H126.556C121.609 221.634 117.624 225.621 117.624 230.57V282.404C117.624 289.553 111.715 295.465 104.57 295.465H50.5674C43.422 295.465 37.5133 289.553 37.5133 282.404V138.178C37.5133 133.228 33.5284 129.241 28.5816 129.241H8.93174C3.98493 129.241 0 133.228 0 138.178V287.079C0 292.028 3.98493 296.015 8.93174 296.015H23.9096C31.055 296.015 36.9636 301.927 36.9636 309.077V324.063C36.9636 329.013 40.9486 333 45.8954 333H109.242C114.189 333 118.174 329.013 118.174 324.063V309.077H118.036Z"/>',
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var C = window.calori;
+  var WORDS = {
+    EN: { undo: "Undo", undone: "Undone", done: "Done", changed: "Can't undo this anymore", failed: "That didn't work. Try again.", closed: "Can't undo from here right now. Undo it in the Calori app." },
+    FI: { undo: "Kumoa", undone: "Kumottu", done: "Tehty", changed: "Tätä ei voi enää kumota", failed: "Se ei onnistunut. Yritä uudelleen.", closed: "Tätä ei voi kumota täältä juuri nyt. Kumoa se Calori-sovelluksessa." },
+    SE: { undo: "Ångra", undone: "Ångrat", done: "Klart", changed: "Det här går inte att ångra längre", failed: "Det gick inte. Försök igen.", closed: "Det går inte att ångra härifrån just nu. Ångra det i Calori-appen." },
+  };
+  // The outcomes of a call the server turned away for now:
+  // trying again won't help, the app's own Undo will.
+  var CLOSED = { daily_cap: true, act_off: true, no_consent: true, not_on_mcp: true };
+  var card = document.getElementById("card");
+  var line = document.getElementById("line");
+  var note = document.getElementById("note");
+  line.insertBefore(C.svg("mark", "0 0 155 333", C.mark), line.firstChild);
+
+  // receipt is the change this card shows; null while the tool runs, false
+  // when the tool changed nothing (an error, a refusal).
+  var receipt = null;
+  var busy = false;
+  var words = WORDS.EN;
+
+  // read takes the tool's result: the receipt Calori sent for the card
+  // (_meta), over the result the model reads. Without the first (a host
+  // that keeps _meta from the card) the result's own action still shows,
+  // with Undo. what names the food of a food log; any other change is said
+  // by its title, and its details are the assistant's to tell.
+  function read(result) {
+    var data = C.cardData(result);
+    var answer = result.structuredContent || {};
+    var id = data.action_id || answer.action_id;
+    if (result.isError || !id) return false;
+    var foods = data.card
+      ? (data.kind === "food_log" ? data.rows : [])
+      : (Array.isArray(answer.items) ? answer.items.map(function (f) { return { label: f.name }; }) : []);
+    return {
+      id: id,
+      title: data.title || "",
+      what: foods.map(function (f) { return f.label; }).join(", "),
+      undone: data.card ? data.undone : answer.undone === true,
+      canUndo: data.card ? data.can_undo : true,
+      lang: C.language(data.lang),
+      note: "",
+    };
+  }
+
+  function draw() {
+    card.classList.toggle("waiting", receipt === null);
+    card.hidden = receipt === false;
+    if (!receipt) return;
+    words = WORDS[receipt.lang];
+    document.documentElement.lang = C.locale(receipt.lang);
+    card.classList.toggle("undone", receipt.undone);
+    card.classList.toggle("plain", !receipt.undone && !receipt.canUndo);
+    card.classList.toggle("noted", receipt.note !== "");
+    document.getElementById("title").textContent = receipt.title || words.done;
+    document.getElementById("what").textContent = receipt.what;
+
+    while (line.children.length > 3) line.removeChild(line.lastChild);
+    if (receipt.undone) {
+      line.appendChild(C.el("span", "state", words.undone));
+    } else if (receipt.canUndo) {
+      var undo = C.el("button", "undo", words.undo);
+      undo.type = "button";
+      undo.disabled = busy;
+      undo.addEventListener("click", takeBack);
+      line.appendChild(undo);
+    }
+    note.textContent = receipt.note;
+    note.hidden = !receipt.note;
+  }
+
+  // takeBack is Undo: Calori's undo tool, called through the host, so it
+  // goes through the ledger like any other call. A refusal (it changed
+  // since) is final, a closed door says where Undo still works, and
+  // anything else can be tried again.
+  function takeBack() {
+    if (busy) return;
+    busy = true;
+    receipt.note = "";
+    draw();
+    C.callTool("undo", { action_id: receipt.id }).then(function (result) {
+      busy = false;
+      var how = C.cardData(result).error;
+      if (!result.isError) {
+        receipt.undone = true;
+        C.tellModel('The user tapped Undo on Calori\'s card: "' + (receipt.title || words.done) + '" (action_id ' + receipt.id + ") is undone.");
+      } else if (how === "refused") {
+        receipt.canUndo = false;
+        receipt.note = words.changed;
+      } else if (CLOSED[how]) {
+        receipt.note = words.closed;
+      } else {
+        receipt.note = words.failed;
+      }
+      draw();
+    }, function () {
+      busy = false;
+      receipt.note = words.failed;
+      draw();
+    });
+  }
+
+  C.start({
+    name: "receipt",
+    modes: ["inline"],
+    onResult: function (result) {
+      // A host may also send the card the result of its own Undo call: a
+      // failed one never takes the receipt away.
+      var next = read(result);
+      if (next || !receipt) receipt = next;
+      draw();
+    },
+  });
+})();
+</script>
+</body>
+</html>

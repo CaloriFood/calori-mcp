@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calori</title>
+<style>
+/* What every Calori card shares: the app's faces, inks and surfaces
+   (its daybreak and orangeWave themes), so a
+   card in someone else's chat reads as Calori's. The host's own style
+   variables are not used: a card is Calori's, in the host's light or dark. */
+@font-face {
+  font-family: "FK Grotesk Neue";
+  src: url("https://calori.health/fonts/FKGroteskNeue.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "FK Grotesk Mono";
+  src: url("https://calori.health/fonts/FKGroteskMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --sans: "FK Grotesk Neue", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "FK Grotesk Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ink: #000000;
+  --ink-2: #454545;
+  --muted: rgba(0, 0, 0, 0.55);
+  --line: rgba(0, 0, 0, 0.12);
+  --track: rgba(0, 0, 0, 0.16);
+  --fill: rgba(0, 0, 0, 0.1);
+  --tray: rgba(0, 0, 0, 0.06);
+  --page: #f0ede7;
+  --card: #f7f6f3;
+  --edge: rgba(0, 0, 0, 0.08);
+  --error: #b23b22;
+  /* The host's scheme, as its theme says it: a frame whose scheme differs
+     from its embedder's gets an opaque backdrop from the browser. */
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink: #f7f6f3;
+  --ink-2: rgba(247, 246, 243, 0.72);
+  --muted: rgba(247, 246, 243, 0.55);
+  --line: rgba(247, 246, 243, 0.1);
+  --track: rgba(247, 246, 243, 0.16);
+  --fill: rgba(247, 246, 243, 0.1);
+  --tray: rgba(247, 246, 243, 0.06);
+  --page: #0d0b07;
+  --card: #17140e;
+  --edge: rgba(247, 246, 243, 0.1);
+  --error: #e5453b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body {
+  font: 400 15px/20px var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] { display: none !important; }
+.mono { font-family: var(--mono); font-variant-ligatures: none; font-variant-numeric: tabular-nums; word-spacing: -0.25em; }
+.mark { display: block; flex: none; fill: currentColor; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The sky a card sits under (the app's Today page: its mesh, as a plain
+   gradient, with its grain), and the card's edge. */
+:root {
+  --sky-light: #ffd8b1;
+  --sky-light-0: rgba(255, 216, 177, 0);
+  --sky-1: #ffdcbe;
+  --sky-2: #fbe3d0;
+  --sky-3: #f3e9e2;
+  --glow: rgba(247, 246, 243, 0.95);
+  --plate-shadow: rgba(60, 28, 8, 0.28);
+}
+:root[data-theme="dark"] {
+  --sky-light: #411e05;
+  --sky-light-0: rgba(65, 30, 5, 0);
+  --sky-1: #26150b;
+  --sky-2: #1c120b;
+  --sky-3: #120e0b;
+  --glow: rgba(247, 246, 243, 0.3);
+  --plate-shadow: rgba(0, 0, 0, 0.6);
+}
+.sky {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(95% 120px at 55% 0%, var(--sky-light) 0%, var(--sky-light-0) 100%),
+    linear-gradient(180deg, var(--sky-1) 0, var(--sky-2) 90px, var(--sky-3) 170px, var(--page) 260px);
+}
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  pointer-events: none;
+}
+.sky > .grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent);
+  mask-image: linear-gradient(180deg, #000 40%, transparent);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .sky > .grain { opacity: 0.06; filter: invert(1); }
+.sky > :not(.grain) { position: relative; }
+/* A meal as the app shows it: its cut-out plate, or a round photo. A
+   cut-out is 640 by 481 with its plate 415 wide in the middle: this size
+   and place put the plate's rim on the square's edges. */
+.plate { position: relative; aspect-ratio: 1; }
+.plate img { position: absolute; display: block; max-width: none; }
+.plate img.cutout { width: 154%; left: -27%; top: -5.6%; filter: drop-shadow(1px 3px 4px var(--plate-shadow)); }
+.plate img.photo { inset: 4%; width: 92%; height: 92%; border-radius: 50%; object-fit: cover; box-shadow: 1px 3px 6px var(--plate-shadow); }
+/* Full screen: the card in the middle of Calori's page. */
+:root[data-mode="fullscreen"] body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--page);
+  padding: calc(24px + var(--safe-top, 0px)) calc(16px + var(--safe-right, 0px)) calc(24px + var(--safe-bottom, 0px)) calc(16px + var(--safe-left, 0px));
+}
+:root[data-mode="fullscreen"] body > main { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* The week: the user's week of Calori meals on their plates, a column a
+   day, and the one thing to do about it. What words can't do here: show
+   every dish at a glance, let the user point at one and change it, and
+   take their own tap as the order.
+
+   It is the week as it really stands. A week Calori already planned is
+   that plan, with what it comes to and when it is ordered; its meals can be
+   swapped, left out and added to, and its button is whatever stands between
+   the user and their food: restart paused deliveries, add a card, or
+   nothing. Only a week with no plan yet is a new one to order. */
+.week { max-width: 440px; padding: 12px 16px 16px; }
+:root[data-mode="fullscreen"] .week { max-width: 600px; }
+.week .bar { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.week .bar .mark { width: 9px; height: 20px; }
+.week .when { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.back { flex: none; width: 28px; height: 28px; margin-left: -6px; border-radius: 14px; background: var(--tray); display: grid; place-items: center; }
+.back svg, .plus svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; margin-top: 4px; }
+.col { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+.dow { text-align: center; font-size: 12px; line-height: 16px; color: var(--muted); padding-bottom: 2px; }
+.meal { display: block; width: 100%; border-radius: 50%; animation: week-land 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.meal .plate { transition: opacity 0.2s, filter 0.2s; }
+.meal.out .plate { opacity: 0.25; filter: grayscale(1); }
+/* The plate the user points at stays lit; the others step back. */
+.picking .meal:not([aria-pressed="true"]):not(.out) .plate { opacity: 0.45; }
+.plus { align-self: center; width: 28px; height: 28px; margin: 4px 0; border-radius: 14px; background: var(--tray); color: var(--ink-2); display: grid; place-items: center; }
+@keyframes week-land { from { opacity: 0; transform: translateY(8px) scale(0.9); } }
+
+/* The meal the user is pointing at, or how many the week has and what it comes to. */
+.pick { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; }
+.pick .name { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.pick .name.count { color: var(--ink-2); }
+.pick .price { flex: none; font-size: 13px; line-height: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pick .price s { margin-right: 6px; }
+.pick .price b { font-weight: 500; color: var(--ink); }
+.pick button, .last button { flex: none; height: 32px; padding: 0 13px; border-radius: 16px; background: var(--fill); font-size: 13px; line-height: 18px; font-weight: 500; }
+.pick button[disabled] { color: var(--muted); cursor: default; }
+/* The last change, and its Undo. */
+.last { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.last span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.last button { background: none; padding: 0 4px; color: var(--ink); }
+
+.order {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 8px;
+  border-radius: 23px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  transition: opacity 0.15s;
+}
+.order:active { opacity: 0.8; }
+.order[disabled] { opacity: 0.35; cursor: default; }
+.done { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; margin-top: 8px; font-size: 15px; line-height: 20px; font-weight: 500; }
+.done svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fine { margin-top: 8px; text-align: center; font-size: 12px; line-height: 16px; color: var(--muted); }
+.fine.say { color: var(--ink-2); }
+
+/* The day's menu, to swap a meal for another or add one. */
+.menu { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; margin-top: 8px; }
+.menu button { display: block; width: 100%; text-align: center; animation: week-land 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.menu .dish { margin: 6px 2px 0; font-size: 12px; line-height: 15px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.menu .cost { font-size: 11px; line-height: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.menu .avoided .plate { opacity: 0.5; }
+.more { display: block; margin: 12px auto 0; height: 32px; padding: 0 14px; border-radius: 16px; background: var(--fill); font-size: 13px; line-height: 18px; font-weight: 500; }
+@media (max-width: 380px) {
+  .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.busy { pointer-events: none; }
+.busy .grid, .busy .menu { opacity: 0.6; transition: opacity 0.2s; }
+.week.waiting .when, .week.planning .when { color: var(--ink-2); }
+.plate.none { border-radius: 50%; background: var(--tray); }
+.ghost { aspect-ratio: 1; border-radius: 50%; background: var(--fill); animation: week-wait 1.2s ease-in-out infinite alternate; }
+@keyframes week-wait { from { opacity: 0.3; } to { opacity: 0.8; } }
+
+</style>
+</head>
+<body>
+<main class="week sky waiting" id="week" hidden>
+  <div class="grain"></div>
+  <div class="bar" id="week-bar"><div class="when" id="week-when"></div></div>
+  <div class="grid" id="grid"></div>
+  <ul class="menu" id="menu" hidden></ul>
+  <button type="button" class="more" id="more" hidden></button>
+  <div class="pick" id="pick" hidden></div>
+  <div class="last" id="last" hidden></div>
+  <div id="foot"></div>
+  <p class="fine" id="fine" role="status" hidden></p>
+</main>
+
+<script>
+// What every Calori card shares: the MCP Apps bridge to the host (JSON-RPC
+// over postMessage, SEP-1865), by hand, since it is this small: the
+// ui/initialize handshake, the tool's result, the host's theme and display
+// mode, the card's size, and a tool call through the host. A card never
+// holds a token and never calls Calori itself.
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var pending = {};
+  var nextId = 1;
+  var notified = {};
+  var context = {};
+
+  function post(message) {
+    window.parent.postMessage(message, "*");
+  }
+  function request(method, params) {
+    return new Promise(function (resolve, reject) {
+      var id = nextId++;
+      pending[id] = { resolve: resolve, reject: reject };
+      post({ jsonrpc: "2.0", id: id, method: method, params: params || {} });
+    });
+  }
+  function notify(method, params) {
+    post({ jsonrpc: "2.0", method: method, params: params || {} });
+  }
+
+  window.addEventListener("message", function (event) {
+    var m = event.data;
+    if (event.source !== window.parent || !m || m.jsonrpc !== "2.0") return;
+    // What the host sends, in its console: how a card that shows nothing
+    // is told from a host that sends it nothing.
+    console.info("[Calori card] host:", m.method || "answer " + m.id + (m.error ? " (error: " + m.error.message + ")" : ""));
+    if (m.method === undefined) {
+      var waiting = pending[m.id];
+      if (!waiting) return;
+      delete pending[m.id];
+      if (m.error) waiting.reject(new Error(m.error.message || "refused"));
+      else waiting.resolve(m.result || {});
+      return;
+    }
+    if (m.id !== undefined) {
+      // The host's own requests: a ping, and the word before it takes the card down.
+      if (m.method === "ping" || m.method === "ui/resource-teardown") post({ jsonrpc: "2.0", id: m.id, result: {} });
+      else post({ jsonrpc: "2.0", id: m.id, error: { code: -32601, message: "Method not found" } });
+      return;
+    }
+    if (notified[m.method]) notified[m.method](m.params || {});
+  });
+
+  // The host's light or dark, its display mode and its safe area, on <html>
+  // for the styles. Before the host answers, the browser's own preference.
+  function applyContext(changed) {
+    for (var key in changed) context[key] = changed[key];
+    var dark = context.theme ? context.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    root.setAttribute("data-mode", context.displayMode || "inline");
+    var inset = context.safeAreaInsets || {};
+    ["top", "right", "bottom", "left"].forEach(function (side) {
+      root.style.setProperty("--safe-" + side, (inset[side] || 0) + "px");
+    });
+  }
+  applyContext({});
+
+  // The card's size, sent whenever it changes: the host sizes the frame to it.
+  function watchSize() {
+    var last = "";
+    var scheduled = false;
+    function send() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(function () {
+        scheduled = false;
+        var was = root.style.height;
+        root.style.height = "max-content";
+        var height = Math.ceil(root.getBoundingClientRect().height);
+        root.style.height = was;
+        var width = Math.ceil(window.innerWidth);
+        if (width + "x" + height === last) return;
+        last = width + "x" + height;
+        notify("ui/notifications/size-changed", { width: width, height: height });
+      });
+    }
+    send();
+    var observer = new ResizeObserver(send);
+    observer.observe(root);
+    observer.observe(document.body);
+  }
+
+  // The language a card's words are in: Calori's for the user when the
+  // result says it, else the host's.
+  function language(lang) {
+    if (lang === "EN" || lang === "FI" || lang === "SE") return lang;
+    var locale = String(context.locale || navigator.language || "").toLowerCase();
+    if (locale.indexOf("fi") === 0) return "FI";
+    if (locale.indexOf("sv") === 0) return "SE";
+    return "EN";
+  }
+
+  window.calori = {
+    // start connects the card: name is the card's, modes the display modes it
+    // lays out for, onResult gets the tool's result (CallToolResult),
+    // onInput the tool's arguments ({arguments}) when the host sends them,
+    // onContext runs when the host's context changes.
+    start: function (options) {
+      notified["ui/notifications/tool-result"] = options.onResult;
+      if (options.onInput) notified["ui/notifications/tool-input"] = options.onInput;
+      notified["ui/notifications/tool-cancelled"] = function () {
+        options.onResult({ isError: true, content: [] });
+      };
+      notified["ui/notifications/host-context-changed"] = function (changed) {
+        applyContext(changed);
+        if (options.onContext) options.onContext(context);
+      };
+      request("ui/initialize", {
+        appInfo: { name: "calori-" + options.name, version: "1" },
+        appCapabilities: { availableDisplayModes: options.modes },
+        protocolVersion: "2026-01-26",
+      }).then(function (result) {
+        applyContext(result.hostContext || {});
+        if (options.onContext) options.onContext(context);
+        notify("ui/notifications/initialized");
+        watchSize();
+      }, function (refused) {
+        console.warn("[Calori card] the host refused ui/initialize:", refused && refused.message);
+      });
+    },
+    // callTool runs one of Calori's tools through the host, as the user.
+    callTool: function (name, args) {
+      return request("tools/call", { name: name, arguments: args });
+    },
+    // openLink asks the host to open a page of Calori's in the browser.
+    openLink: function (url) {
+      return request("ui/open-link", { url: url });
+    },
+    // money is an amount in cents as the user's language writes it.
+    money: function (cents, currency, lang) {
+      return new Intl.NumberFormat(this.locale(lang), { style: "currency", currency: String(currency || "EUR").toUpperCase() }).format(cents / 100);
+    },
+    // tellModel leaves a note the model reads on its next turn.
+    tellModel: function (text) {
+      request("ui/update-model-context", { content: [{ type: "text", text: text }] }).catch(function () {});
+    },
+    // cardData is what only the card reads from a result.
+    cardData: function (result) {
+      return (result._meta && result._meta["calori/card"]) || {};
+    },
+    language: language,
+    locale: function (lang) {
+      return { EN: "en-GB", FI: "fi-FI", SE: "sv-SE" }[lang];
+    },
+    // number is a whole number as the app writes it: "1 840".
+    number: function (n) {
+      return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+    },
+    // el makes an element: el("li", "row", "text") or el("li", "row", [children]).
+    el: function (tag, className, content) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (typeof content === "string") node.textContent = content;
+      else if (content) content.forEach(function (child) { if (child) node.appendChild(child); });
+      return node;
+    },
+    // svg makes an inline SVG from markup Calori wrote (never from data).
+    svg: function (className, viewBox, markup) {
+      var holder = document.createElement("div");
+      holder.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="' + className + '" viewBox="' + viewBox + '" aria-hidden="true">' + markup + "</svg>";
+      return holder.firstChild;
+    },
+    // The app's nutrient glyphs: outlines, each in its own box.
+    glyphs: {
+      kcal: { box: 23, size: 16, d: "M18.1433 12.444C18.1433 18.144 12.5533 22.564 6.57334 20.504C3.04334 19.294 0.903341 15.874 1.00334 12.144C1.08334 9.47402 2.16331 7.13399 4.29331 5.03399C4.49331 4.84399 4.82334 4.85399 5.00334 5.06399L6.09336 6.30399C6.11336 6.32399 6.12335 6.34399 6.14335 6.35399C7.06335 7.27399 8.53332 7.41399 9.64332 6.59399C10.3433 6.08399 10.7033 5.22399 10.7033 4.35399V1.49399C10.7033 1.08399 11.1733 0.853985 11.4933 1.11399C14.2033 3.33399 18.1433 7.41399 18.1433 12.444Z" },
+      protein_g: { box: 20, size: 16, d: "M4.41421 17.9706C4.78928 17.5955 5 17.0868 5 16.5563C5 16.0259 4.78928 15.5172 4.41421 15.1421L1.58578 12.3137C1.21071 11.9386 0.999995 11.4299 0.999995 10.8995C0.999995 10.3691 1.21071 9.86035 1.58578 9.48528C1.96085 9.11021 2.46956 8.89949 3 8.89949C3.53043 8.89949 4.03914 9.11021 4.41421 9.48528L9.36396 14.435C9.73903 14.8101 10.2477 15.0208 10.7782 15.0208C11.3086 15.0208 11.8173 14.8101 12.1924 14.435C12.5675 14.06 12.7782 13.5512 12.7782 13.0208C12.7782 12.4904 12.5675 11.9817 12.1924 11.6066L7.24264 6.65685C6.86756 6.28178 6.65685 5.77307 6.65685 5.24264C6.65685 4.7122 6.86756 4.2035 7.24264 3.82842C7.61771 3.45335 8.12642 3.24264 8.65685 3.24264C9.18728 3.24264 9.69599 3.45335 10.0711 3.82842L15.0208 8.77817C15.3959 9.15324 15.9046 9.36396 16.435 9.36396C16.9655 9.36396 17.4742 9.15324 17.8492 8.77817C18.2243 8.4031 18.435 7.89439 18.435 7.36396C18.435 6.83353 18.2243 6.32482 17.8492 5.94974L15.7279 3.82842C15.3528 3.45335 15.1421 2.94464 15.1421 2.41421C15.1421 1.88378 15.3528 1.37507 15.7279 0.999997" },
+      carbs_g: { box: 26, size: 14, d: "M2.2778 22.8609L16.2869 8.85175 M2.02405 9.07952L4.00131 6.2557L6.82513 8.23296C8.03178 9.08141 8.85309 10.3734 9.10923 11.8261C9.36538 13.2788 9.03549 14.7737 8.19179 15.9837L6.21454 18.8075L3.39072 16.8303C2.18407 15.9818 1.36276 14.6898 1.10661 13.2372C0.850468 11.7845 1.18035 10.2895 2.02405 9.07952Z M9.30785 3.68753L11.5393 1.29458L13.9323 3.52605C14.9543 4.48291 15.5556 5.80576 15.6045 7.20498C15.6533 8.60421 15.1458 9.96578 14.193 10.9916L11.9615 13.3846L9.56855 11.1531C8.54648 10.1962 7.94519 8.87338 7.89633 7.47416C7.84747 6.07494 8.35502 4.71336 9.30785 3.68753Z M21.5214 1L24.1387 1V3.61725C24.1387 5.00553 23.5872 6.33694 22.6055 7.3186C21.6239 8.30026 20.2924 8.85175 18.9042 8.85175H16.2869V6.2345C16.2869 4.84622 16.8384 3.51481 17.8201 2.53315C18.8017 1.55149 20.1331 1 21.5214 1Z M16.8749 18.8383L18.5996 21.8255L15.6124 23.5502C14.3327 24.2857 12.8137 24.4841 11.3881 24.1021C9.96237 23.7201 8.74613 22.7887 8.00563 21.512L6.28096 18.5247L9.26817 16.8001C10.5479 16.0646 12.0668 15.8662 13.4925 16.2482C14.9182 16.6302 16.1344 17.5615 16.8749 18.8383Z M21.6126 11.2064L23.8441 13.5993L21.4511 15.8308C20.4253 16.7836 19.0637 17.2912 17.6645 17.2423C16.2653 17.1935 14.9424 16.5922 13.9856 15.5701L11.7541 13.1772L14.147 10.9457C15.1729 9.99286 16.5344 9.48531 17.9337 9.53417C19.3329 9.58303 20.6557 10.1843 21.6126 11.2064Z" },
+      fat_g: { box: 22, size: 16, d: "M16.1222 14.0087C16.1222 15.6487 15.5322 17.2387 14.4522 18.4887C14.4522 18.4887 14.4521 18.4887 14.4421 18.4887C13.0421 20.1087 10.9421 20.9987 8.56215 20.9987C7.35215 20.9987 6.25214 20.8087 5.26214 20.4387C2.48214 19.4187 0.932257 17.0687 1.00226 13.9987C1.06226 11.8487 2.10219 10.4687 3.18219 8.98877C4.51219 7.20877 5.89221 5.36877 5.83221 1.71877C5.83221 1.45877 5.9622 1.21877 6.1922 1.08877C6.4122 0.968772 6.69215 0.968772 6.91215 1.09877C7.30215 1.30877 16.1222 6.61877 16.1222 14.0087Z" },
+    },
+    // The C of Calori's wordmark (calori.health, calori-c-dna.svg).
+    mark: '<path d="M146.068 111.366C151.015 111.366 155 107.379 155 102.43V45.9214C155 40.9718 151.015 36.9846 146.068 36.9846H131.09C123.945 36.9846 118.036 31.0726 118.036 23.9231V8.93681C118.036 3.98719 114.051 0 109.105 0H45.758C40.9486 0 36.9636 3.98719 36.9636 8.93681V23.9231C36.9636 31.0726 31.055 36.9846 23.9096 36.9846H8.93174C3.98493 36.9846 0 40.9718 0 45.9214V102.43C0 107.379 3.98493 111.366 8.93174 111.366H28.4441C33.391 111.366 37.3759 107.379 37.3759 102.43V50.5961C37.3759 43.4466 43.2846 37.5346 50.43 37.5346H104.433C111.578 37.5346 117.487 43.4466 117.487 50.5961V102.43C117.487 107.379 121.472 111.366 126.418 111.366H146.068Z"/><path d="M118.036 309.077C118.036 301.927 123.945 296.015 131.09 296.015H146.068C151.015 296.015 155 292.028 155 287.079V230.57C155 225.621 151.015 221.634 146.068 221.634H126.556C121.609 221.634 117.624 225.621 117.624 230.57V282.404C117.624 289.553 111.715 295.465 104.57 295.465H50.5674C43.422 295.465 37.5133 289.553 37.5133 282.404V138.178C37.5133 133.228 33.5284 129.241 28.5816 129.241H8.93174C3.98493 129.241 0 133.228 0 138.178V287.079C0 292.028 3.98493 296.015 8.93174 296.015H23.9096C31.055 296.015 36.9636 301.927 36.9636 309.077V324.063C36.9636 329.013 40.9486 333 45.8954 333H109.242C114.189 333 118.174 329.013 118.174 324.063V309.077H118.036Z"/>',
+  };
+})();
+
+</script>
+<script>
+// The week card (week.css, week.body.html): the user's week of Calori meals
+// on its plates, to change and to order. It is preview_week's card, and the
+// day card turns into it for days of a week that can still change (day.html).
+// The page that has it says when it is on: calori.week.wait() while the tool
+// runs, calori.week.result(result) with the tool's result. Its own page also
+// passes on the tool's arguments (calori.week.input) and calls
+// calori.week.watch(), for a host that never hands the result over.
+(function () {
+  "use strict";
+  var C = window.calori;
+  var WORDS = {
+    EN: { order: "Order", ordered: "Ordered", leave: "Leave out", back: "Put back", swap: "Swap", add: "Add a meal", addTo: "Add to {days}", swapFor: "Swap {name}", goBack: "Back", more: "More", undo: "Undo",
+      meals: "{n} meals", meal: "1 meal", rule: "The {days} delivery needs {min} meals or none. It has {n}.", left: "{days} is left out: a delivery needs {min} meals, and it has {n}.", wontShip: "{days} won't ship: a delivery needs {min} meals, and it has {n}.",
+      fine: "Paid from your card at the week's cutoff.", coming: "Ordered by itself {when}, and paid from your card then.", restart: "Restart deliveries", paused: "Paused: nothing is delivered or billed.",
+      didLeave: "Left out: {name}", didSwap: "Swapped in: {name}", didAdd: "Added: {name}", didRestart: "Deliveries restarted.", none: "Nothing else on the menu that day.",
+      planning: "Planning your week…", slow: "Still planning. Ask again in a minute.", changed: "The week changed. Here it is now.", failed: "That didn't work. Try again.", closed: "Can't do that from here right now. Do it in the Calori app.", addCard: "Add your card", needCard: "Nothing is billed or delivered until there's a card." },
+    FI: { order: "Tilaa", ordered: "Tilattu", leave: "Jätä pois", back: "Palauta", swap: "Vaihda", add: "Lisää ateria", addTo: "Lisää: {days}", swapFor: "Vaihda: {name}", goBack: "Takaisin", more: "Lisää", undo: "Kumoa",
+      meals: "{n} ateriaa", meal: "1 ateria", rule: "Toimitukseen {days} tarvitaan {min} ateriaa tai ei yhtään. Nyt niitä on {n}.", left: "{days} on jätetty pois: toimitukseen tarvitaan {min} ateriaa, ja siinä on {n}.", wontShip: "{days} ei lähde: toimitukseen tarvitaan {min} ateriaa, ja siinä on {n}.",
+      fine: "Veloitetaan kortiltasi, kun viikon tilausaika päättyy.", coming: "Tilataan automaattisesti {when} ja veloitetaan kortiltasi silloin.", restart: "Jatka toimituksia", paused: "Tauolla: mitään ei toimiteta eikä veloiteta.",
+      didLeave: "Jätetty pois: {name}", didSwap: "Vaihdettu: {name}", didAdd: "Lisätty: {name}", didRestart: "Toimitukset jatkuvat.", none: "Sen päivän listalla ei ole muuta.",
+      planning: "Suunnitellaan viikkoasi…", slow: "Suunnittelu on vielä kesken. Kysy uudelleen hetken päästä.", changed: "Viikko muuttui. Tässä se on nyt.", failed: "Se ei onnistunut. Yritä uudelleen.", closed: "Se ei onnistu täältä juuri nyt. Tee se Calori-sovelluksessa.", addCard: "Lisää kortti", needCard: "Mitään ei veloiteta eikä toimiteta ennen kuin kortti on lisätty." },
+    SE: { order: "Beställ", ordered: "Beställt", leave: "Ta bort", back: "Lägg tillbaka", swap: "Byt", add: "Lägg till en måltid", addTo: "Lägg till: {days}", swapFor: "Byt: {name}", goBack: "Tillbaka", more: "Fler", undo: "Ångra",
+      meals: "{n} måltider", meal: "1 måltid", rule: "Leveransen {days} behöver {min} måltider eller inga. Nu har den {n}.", left: "{days} är borttagen: en leverans behöver {min} måltider, och den har {n}.", wontShip: "{days} skickas inte: en leverans behöver {min} måltider, och den har {n}.",
+      fine: "Dras från ditt kort när veckans beställning stänger.", coming: "Beställs automatiskt {when} och dras från ditt kort då.", restart: "Starta leveranserna igen", paused: "Pausad: inget levereras eller debiteras.",
+      didLeave: "Borttagen: {name}", didSwap: "Bytt till: {name}", didAdd: "Tillagd: {name}", didRestart: "Leveranserna är igång igen.", none: "Inget annat på menyn den dagen.",
+      planning: "Planerar din vecka…", slow: "Planeringen pågår fortfarande. Fråga igen om en stund.", changed: "Veckan ändrades. Så här ser den ut nu.", failed: "Det gick inte. Försök igen.", closed: "Det går inte härifrån just nu. Gör det i Calori-appen.", addCard: "Lägg till kort", needCard: "Inget dras eller levereras förrän det finns ett kort." },
+  };
+  // The outcomes of a call the server turned away for now.
+  var CLOSED = { daily_cap: true, act_off: true, no_consent: true, not_on_mcp: true };
+  var WAITS = 6; // how many times the card asks again for a week still planning
+  var ASK_MS = 20000; // a week card without its result asks Calori itself after this
+  var GIVE_UP_MS = 60000; // and says it didn't work when nothing has come after this
+  var SHOWN = 12; // dishes of a day's menu before "More"
+  var WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+  var card = document.getElementById("week");
+  var bar = document.getElementById("week-bar");
+  var grid = document.getElementById("grid");
+  var menu = document.getElementById("menu");
+  var more = document.getElementById("more");
+  var pick = document.getElementById("pick");
+  var lastRow = document.getElementById("last");
+  var foot = document.getElementById("foot");
+  var fine = document.getElementById("fine");
+  var mark = C.svg("mark", "0 0 155 333", C.mark);
+  var back = C.el("button", "back", [C.svg("", "0 0 14 14", '<path d="M8.5 2.5 4 7l4.5 4.5"/>')]);
+  back.type = "button";
+  bar.insertBefore(mark, bar.firstChild);
+  bar.insertBefore(back, bar.firstChild);
+
+  // week is what the card shows: null while the tool runs or the week is
+  // still planning, false when there is no week to show. For a week to
+  // order, out holds the meals the user leaves out ("<date>/<slot_order>").
+  // picked is the meal they point at; choosing is the day's menu open to
+  // swap a meal ({day, meal}) or add one ({day}); last is the change they
+  // just made, with the action Undo takes back.
+  var week = null;
+  var planning = false;
+  var out = {};
+  var picked = "";
+  var choosing = null;
+  var all = false;
+  var last = null;
+  var busy = false;
+  var said = "";
+  var lang = "EN";
+
+  function words(key, fill) {
+    var text = WORDS[lang][key];
+    for (var name in fill || {}) text = text.replace("{" + name + "}", fill[name]);
+    return text;
+  }
+  function dateOf(day) {
+    return new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
+  }
+  function dayName(day) {
+    return new Intl.DateTimeFormat(C.locale(lang), { weekday: "short" }).format(dateOf(day.date));
+  }
+  function keyOf(day, meal) {
+    return day.date + "/" + meal.slot_order;
+  }
+  function button(className, text, act) {
+    var b = C.el("button", className, text);
+    b.type = "button";
+    b.addEventListener("click", act);
+    return b;
+  }
+  // kept is every meal still in the week, with its day.
+  function kept() {
+    var meals = [];
+    week.days.forEach(function (day) {
+      day.meals.forEach(function (meal) { if (!out[keyOf(day, meal)]) meals.push({ day: day, meal: meal }); });
+    });
+    return meals;
+  }
+  // deliveries are the week's deliveries: their days ("Mon–Wed", "Thu"),
+  // how many meals each has, and how many of them are still in the week.
+  function deliveries() {
+    var list = [];
+    week.days.forEach(function (day, i) {
+      if (!day.drop) return;
+      if (i === 0 || day.drop !== week.days[i - 1].drop) list.push({ days: [], meals: 0, kept: 0 });
+      var d = list[list.length - 1];
+      if (day.meals.length) d.days.push(day);
+      day.meals.forEach(function (meal) {
+        d.meals += 1;
+        if (!out[keyOf(day, meal)]) d.kept += 1;
+      });
+    });
+    list.forEach(function (d) {
+      var n = d.days.length;
+      d.name = n === 0 ? "" : n === 1 ? dayName(d.days[0]) : dayName(d.days[0]) + "–" + dayName(d.days[n - 1]);
+      d.drop = n ? d.days[0].drop : "";
+    });
+    return list;
+  }
+  // tooFew is a delivery too small to ship: fewer meals than a delivery
+  // ships with (none is fine).
+  function tooFew(count) {
+    return count > 0 && count < week.min;
+  }
+  // leaveOutSmall leaves out every meal of a delivery too small to ship,
+  // as the cutoff would: what's left of a week to order can be ordered.
+  function leaveOutSmall() {
+    var small = {};
+    deliveries().forEach(function (d) { if (tooFew(d.meals)) small[d.drop] = true; });
+    week.days.forEach(function (day) {
+      if (small[day.drop]) day.meals.forEach(function (meal) { out[keyOf(day, meal)] = true; });
+    });
+  }
+
+  // read takes the week from a result: the week Calori sent for the card
+  // (_meta), which is all a result has when the day card shows it; or what
+  // preview_week's answer itself lists when the host kept that from the card.
+  function read(result) {
+    var answer = result.structuredContent || {};
+    var data = C.cardData(result);
+    var sent = data.card === "week";
+    if (result.isError || (!sent && answer.status !== "ready" && answer.status !== "saved")) return false;
+    var days = sent ? data.days : (answer.days || []).map(function (day) {
+      return { date: day.date, drop: "", meals: day.meals.map(function (m) { return { slot_order: m.slot_order, name: m.name, price_cents: m.price_cents, photo: m.image_url }; }) };
+    });
+    if (!days.length) return false;
+    var state = data.state || (answer.status === "ready" ? "to_order" : "ordered");
+    return {
+      id: data.week_id || answer.week_id,
+      preview: answer.preview_id,
+      days: days,
+      toOrder: state === "to_order" && answer.total_cents !== undefined,
+      planned: state === "planned",
+      ordered: state === "ordered",
+      currency: data.currency || answer.currency,
+      min: data.min_meals || 0,
+      needsCard: data.needs_card === true,
+      cardLink: data.card_link || "",
+      paused: data.paused === true,
+      cutoff: data.cutoff_at || "",
+      total: data.total_cents,
+      subtotal: data.subtotal_cents,
+      menu: data.menu || [],
+      placed: false,
+    };
+  }
+
+  function take(result, waits) {
+    var answer = result.structuredContent || {};
+    lang = C.language(C.cardData(result).lang || (week && lang));
+    if (!result.isError && answer.status === "running" && waits < WAITS) {
+      planning = true;
+      draw();
+      C.callTool("preview_week", { week_id: answer.week_id }).then(function (again) { take(again, waits + 1); }, function () { stop(words("failed")); });
+      return;
+    }
+    if (!result.isError && answer.status === "running") return stop(words("slow"));
+    planning = false;
+    var next = read(result);
+    if (next || !week) {
+      week = next;
+      out = {};
+      picked = "";
+      choosing = null;
+      if (week && week.toOrder) leaveOutSmall();
+    }
+    draw();
+  }
+  // stop ends the wait for a week still planning with a word about it.
+  function stop(text) {
+    planning = false;
+    week = week || { days: [], stopped: true };
+    said = text;
+    draw();
+  }
+
+  function plate(dish) {
+    var img = document.createElement("img");
+    img.alt = "";
+    img.className = dish.plate ? "cutout" : "photo";
+    img.addEventListener("error", function () { img.remove(); box.classList.add("none"); });
+    var box = C.el("div", "plate", [img]);
+    if (dish.photo) img.src = dish.photo;
+    else {
+      img.remove();
+      box.classList.add("none");
+    }
+    return box;
+  }
+
+  // call runs one of Calori's tools through the host for a tap on the card,
+  // then reads the week again: what the card shows is always what Calori
+  // has. did is the line to show for it, with Undo when undoable and the
+  // result names an action (a restart is a money step: it has no Undo). A
+  // refusal says the week changed; a closed door says where it can still
+  // be done.
+  function call(tool, args, did, undoable) {
+    if (busy) return;
+    busy = true;
+    said = "";
+    card.classList.add("busy");
+    C.callTool(tool, args).then(function (result) {
+      var answer = result.structuredContent || {};
+      var how = C.cardData(result).error;
+      if (result.isError) said = how === "input" || how === "refused" ? words("changed") : CLOSED[how] ? words("closed") : words("failed");
+      else if (did) {
+        last = { text: did, id: undoable ? answer.action_id || "" : "" };
+        C.tellModel("The user changed their week on Calori's card. " + did);
+      }
+      return C.callTool("preview_week", { week_id: week.id });
+    }).then(function (again) {
+      var note = said;
+      take(again, 0);
+      said = note;
+      done();
+    }, function () {
+      said = words("failed");
+      done();
+    });
+  }
+  function done() {
+    busy = false;
+    card.classList.remove("busy");
+    if (week) draw();
+  }
+
+  // The day's menu for the meal being swapped (its own kind, without
+  // itself) or for a day being added to: what the user avoids last.
+  function dishes() {
+    var weekday = WEEKDAYS[dateOf(choosing.day.date).getDay()];
+    var kind = "";
+    if (choosing.meal) week.menu.forEach(function (d) { if (d.item_id === choosing.meal.item_id) kind = d.kind; });
+    var list = week.menu.filter(function (d) {
+      return d.days.indexOf(weekday) >= 0 && (!choosing.meal || (d.item_id !== choosing.meal.item_id && (!kind || d.kind === kind)));
+    });
+    return list.filter(function (d) { return !d.avoided; }).concat(list.filter(function (d) { return d.avoided; }));
+  }
+  // title is a dish's name, with its size when the menu has it in several.
+  function title(dish) {
+    var sizes = week.menu.filter(function (d) { return d.name === dish.name; }).length;
+    return sizes > 1 && dish.size ? dish.name + " · " + dish.size : dish.name;
+  }
+
+  function draw() {
+    card.classList.toggle("waiting", week === null && !planning);
+    card.classList.toggle("planning", planning);
+    card.hidden = week === false;
+    if (week === false) return;
+    document.documentElement.lang = C.locale(lang);
+    var when = document.getElementById("week-when");
+    grid.textContent = "";
+    menu.textContent = "";
+    foot.textContent = "";
+    grid.hidden = !!choosing;
+    menu.hidden = more.hidden = !choosing;
+    back.hidden = !choosing;
+    mark.style.display = choosing ? "none" : "";
+    back.setAttribute("aria-label", words("goBack"));
+
+    if (!week || week.stopped) {
+      // While the tool runs or the week is planning: where the plates will land.
+      when.textContent = planning ? words("planning") : "";
+      grid.style.gridTemplateColumns = "";
+      if (!week) for (var c = 0; c < 5; c++) grid.appendChild(C.el("div", "col", [C.el("div", "dow", "\u00a0"), C.el("div", "ghost"), C.el("div", "ghost"), C.el("div", "ghost"), C.el("div", "ghost")]));
+      pick.hidden = lastRow.hidden = true;
+      fine.hidden = !said;
+      fine.className = "fine say";
+      fine.textContent = said;
+      return;
+    }
+
+    if (choosing) return drawMenu(when);
+
+    var first = dateOf(week.days[0].date);
+    var end = dateOf(week.days[week.days.length - 1].date);
+    when.textContent = new Intl.DateTimeFormat(C.locale(lang), { day: "numeric", month: "short" }).formatRange(first, end);
+
+    // A column a day, the second delivery's days a little apart from the first's.
+    var tracks = [];
+    week.days.forEach(function (day, i) {
+      if (i > 0 && day.drop !== week.days[i - 1].drop) {
+        tracks.push("6px");
+        grid.appendChild(C.el("div", "gap"));
+      }
+      tracks.push("minmax(0, 1fr)");
+      var col = C.el("div", "col", [C.el("div", "dow", dayName(day))]);
+      day.meals.forEach(function (meal, j) {
+        var key = keyOf(day, meal);
+        var b = button("meal", null, function () { picked = picked === key ? "" : key; said = ""; redraw(); });
+        b.appendChild(plate(meal));
+        b.dataset.key = key;
+        b.style.animationDelay = (i * 0.04 + j * 0.03) + "s";
+        b.setAttribute("aria-label", meal.name);
+        b.title = meal.name;
+        col.appendChild(b);
+      });
+      // A week that can still change takes one more meal on any day.
+      if (week.planned) {
+        var plus = button("plus", null, function () { choosing = { day: day }; all = false; picked = ""; said = ""; draw(); });
+        plus.appendChild(C.svg("", "0 0 14 14", '<path d="M7 2.5v9M2.5 7h9"/>'));
+        plus.setAttribute("aria-label", words("addTo", { days: dayName(day) }));
+        col.appendChild(plus);
+      }
+      grid.appendChild(col);
+    });
+    grid.style.gridTemplateColumns = tracks.join(" ");
+    redraw();
+  }
+
+  // drawMenu is the day's menu in place of the week: tap a dish to swap it
+  // in or add it.
+  function drawMenu(when) {
+    when.textContent = choosing.meal ? words("swapFor", { name: choosing.meal.name }) : words("addTo", { days: dayName(choosing.day) });
+    var list = dishes();
+    (all ? list : list.slice(0, SHOWN)).forEach(function (dish, i) {
+      var b = button(dish.avoided ? "avoided" : "", null, function () {
+        var day = choosing.day;
+        var meal = choosing.meal;
+        choosing = null;
+        if (meal) call("edit_plan", { action: "swap", slots: [{ date: day.date, slot_order: meal.slot_order, item_id: meal.item_id, new_item_id: dish.item_id }] }, words("didSwap", { name: dish.name }), true);
+        else call("edit_plan", { action: "add", slots: [{ date: day.date, item_id: dish.item_id }] }, words("didAdd", { name: dish.name }), true);
+        draw();
+      });
+      b.style.animationDelay = Math.min(i, 8) * 0.03 + "s";
+      b.appendChild(plate(dish));
+      b.appendChild(C.el("div", "dish", title(dish)));
+      if (dish.price_cents !== undefined) b.appendChild(C.el("div", "cost", C.money(dish.price_cents, week.currency, lang)));
+      menu.appendChild(C.el("li", "", [b]));
+    });
+    more.hidden = all || list.length <= SHOWN;
+    more.textContent = words("more");
+    pick.hidden = lastRow.hidden = true;
+    fine.className = "fine say";
+    fine.textContent = list.length ? "" : words("none");
+    fine.hidden = list.length > 0;
+  }
+
+  // redraw is everything under the plates, and which plate is picked or
+  // left out: the plates themselves stay where they are.
+  function redraw() {
+    var meals = kept();
+    var sum = meals.reduce(function (total, k) { return total + (k.meal.price_cents || 0); }, 0);
+    var priced = meals.every(function (k) { return k.meal.price_cents !== undefined; });
+    [].forEach.call(grid.querySelectorAll(".meal"), function (b) {
+      b.classList.toggle("out", !!out[b.dataset.key]);
+      b.setAttribute("aria-pressed", String(picked === b.dataset.key));
+    });
+    grid.classList.toggle("picking", picked !== "");
+
+    // The meal pointed at, with what can be done to it; or the week's count
+    // and, for a planned week, what it comes to.
+    pick.textContent = "";
+    pick.hidden = false;
+    var found = null;
+    week.days.forEach(function (day) { day.meals.forEach(function (meal) { if (keyOf(day, meal) === picked) found = { day: day, meal: meal }; }); });
+    if (found) {
+      pick.appendChild(C.el("span", "name", found.meal.name));
+      if (found.meal.price_cents !== undefined && !week.ordered) pick.appendChild(C.el("span", "price", C.money(found.meal.price_cents, week.currency, lang)));
+      if (week.toOrder) {
+        pick.appendChild(button("", out[picked] ? words("back") : words("leave"), function () {
+          if (out[picked]) delete out[picked];
+          else out[picked] = true;
+          said = "";
+          redraw();
+        }));
+      }
+      if (week.planned) {
+        pick.appendChild(button("", words("swap"), function () { choosing = found; all = false; draw(); }));
+        pick.appendChild(button("", words("leave"), function () {
+          picked = "";
+          call("edit_plan", { action: "skip", slots: [{ date: found.day.date, slot_order: found.meal.slot_order, item_id: found.meal.item_id }] }, words("didLeave", { name: found.meal.name }), true);
+        }));
+      }
+    } else {
+      pick.appendChild(C.el("span", "name count", meals.length === 1 ? words("meal") : words("meals", { n: meals.length })));
+      if (week.planned && week.total !== undefined) {
+        var cost = C.el("span", "price");
+        if (week.subtotal !== undefined && week.subtotal !== week.total) cost.appendChild(C.el("s", "", C.money(week.subtotal, week.currency, lang)));
+        cost.appendChild(C.el("b", "", C.money(week.total, week.currency, lang)));
+        pick.appendChild(cost);
+      }
+    }
+
+    // The change just made, and its Undo.
+    lastRow.textContent = "";
+    lastRow.hidden = !last || !!found;
+    if (!lastRow.hidden) {
+      lastRow.appendChild(C.el("span", "", last.text));
+      if (last.id) {
+        lastRow.appendChild(button("", words("undo"), function () {
+          var id = last.id;
+          last = null;
+          call("undo", { action_id: id }, "", false);
+        }));
+      }
+    }
+
+    // A delivery the week would leave too small: it stops an order, and
+    // for a planned week it is what won't ship.
+    var list = deliveries();
+    var few = list.filter(function (d) { return tooFew(d.kept); })[0];
+    var whole = list.filter(function (d) { return tooFew(d.meals) && d.kept === 0; })[0];
+    var note = said;
+    foot.textContent = "";
+    if (week.toOrder) {
+      var order = button("order", words("order") + (priced ? " · " + C.money(sum, week.currency, lang) : ""), function () { place(sum); });
+      order.disabled = busy || !!few || meals.length === 0 || !priced;
+      foot.appendChild(order);
+      if (!note && few) note = words("rule", { days: few.name, min: week.min, n: few.kept });
+      if (!note && whole) note = words(meals.length ? "left" : "rule", { days: whole.name, min: week.min, n: whole.meals });
+      fine.className = note ? "fine say" : "fine";
+      fine.textContent = note || words("fine");
+      fine.hidden = false;
+      return;
+    }
+    if (week.planned) {
+      // Whatever stands between the user and this week's food is the button.
+      if (week.paused) {
+        foot.appendChild(button("order", words("restart"), function () {
+          call("edit_pause", { action: "remove", from: week.days[0].date }, words("didRestart"), false);
+        }));
+        note = note || words("paused");
+      } else if (week.needsCard) {
+        if (week.cardLink) foot.appendChild(button("order", words("addCard"), function () { C.openLink(week.cardLink).catch(function () {}); }));
+        note = note || words("needCard");
+      }
+      if (!note && few) note = words("wontShip", { days: few.name, min: week.min, n: few.kept });
+      if (!note && week.cutoff) {
+        var at = new Intl.DateTimeFormat(C.locale(lang), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(week.cutoff));
+        note = words("coming", { when: at });
+        fine.className = "fine";
+      } else {
+        fine.className = "fine say";
+      }
+      fine.textContent = note;
+      fine.hidden = !note;
+      return;
+    }
+    if (week.ordered) {
+      foot.appendChild(C.el("div", "done", [C.svg("", "0 0 16 16", '<path d="M3 8.5 6.5 12 13 4.5"/>'),
+        C.el("span", "", words("ordered") + (week.placed ? " · " + C.money(week.placed, week.currency, lang) : ""))]));
+      // Ordered with no card on file: the one thing left to do.
+      if (week.needsCard) {
+        if (week.cardLink) foot.appendChild(button("order", words("addCard"), function () { C.openLink(week.cardLink).catch(function () {}); }));
+        note = note || words("needCard");
+      }
+    }
+    fine.className = "fine say";
+    fine.textContent = note;
+    fine.hidden = !note;
+  }
+
+  // place is the order of a week to order: Calori's order_week tool, called
+  // through the host with the user's own tap, the meals they left out, and
+  // the total they saw (it refuses if either changed).
+  function place(total) {
+    if (busy) return;
+    busy = true;
+    said = "";
+    redraw();
+    var skip = [];
+    week.days.forEach(function (day) {
+      day.meals.forEach(function (meal) { if (out[keyOf(day, meal)]) skip.push({ date: day.date, slot_order: meal.slot_order }); });
+    });
+    var count = kept().length;
+    C.callTool("order_week", { week_id: week.id, preview_id: week.preview, expected_total_cents: total, skip: skip }).then(function (result) {
+      busy = false;
+      var how = C.cardData(result).error;
+      if (!result.isError) {
+        // What was ordered stays on the card; what was left out goes.
+        week.days.forEach(function (day) { day.meals = day.meals.filter(function (meal) { return !out[keyOf(day, meal)]; }); });
+        week.days = week.days.filter(function (day) { return day.meals.length > 0; });
+        week.toOrder = false;
+        week.ordered = true;
+        week.placed = total;
+        out = {};
+        picked = "";
+        C.tellModel("The user ordered the week of " + week.days[0].date + " from Calori's card: " + count + " meals, " + C.money(total, week.currency, "EN") + "." +
+          (!week.needsCard ? "" : " They have no card on file yet, so nothing is billed or delivered until they add one: " +
+            (week.cardLink ? "the card shows them the link." : "give them get_me's card_link.")));
+        draw();
+      } else if (how === "input") {
+        // The plan or the price changed since: the week as it is now.
+        C.callTool("preview_week", { week_id: week.id }).then(function (again) {
+          take(again, 0);
+          said = words("changed");
+          if (week) redraw();
+        }, function () { redraw(); });
+      } else {
+        said = CLOSED[how] ? words("closed") : words("failed");
+        redraw();
+      }
+    }, function () {
+      busy = false;
+      said = words("failed");
+      redraw();
+    });
+  }
+
+  back.addEventListener("click", function () { choosing = null; draw(); });
+  more.addEventListener("click", function () { all = true; draw(); });
+
+  // A host that has the tool's answer but never hands it to the card (Claude,
+  // 2026-11-19: the card stayed on its placeholder with preview_week answered
+  // "ok") would leave it there for good. So the week card's own page asks
+  // Calori for the week itself through the host after ASK_MS, with the
+  // tool's arguments when the host sent them, and says it didn't work when
+  // nothing has come after GIVE_UP_MS. Whatever the host sends later still
+  // wins. Not on the day card, which hands the week over itself.
+  var given = false;
+  var args = {};
+  function ask() {
+    if (given) return;
+    console.info("[Calori card] no result from the host: asking Calori for the week");
+    C.callTool("preview_week", args).then(function (result) {
+      if (!given) take(result, 0);
+    }, function () {
+      if (!given && week === null && !planning) stop(words("failed"));
+    });
+  }
+
+  C.week = {
+    wait: draw,
+    result: function (result) { given = true; take(result, 0); },
+    // The tool's arguments, from the host's tool-input.
+    input: function (params) { args = (params && params.arguments) || {}; },
+    // watch is the week card's own page's: see ask.
+    watch: function () {
+      setTimeout(ask, ASK_MS);
+      setTimeout(function () {
+        if (!given && week === null && !planning) stop(words("failed"));
+      }, GIVE_UP_MS);
+    },
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var C = window.calori;
+  C.week.wait();
+  C.week.watch();
+  C.start({ name: "week", modes: ["inline", "fullscreen"], onResult: C.week.result, onInput: C.week.input });
+})();
+</script>
+</body>
+</html>

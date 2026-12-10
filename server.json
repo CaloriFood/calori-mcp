@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "health.calori/calori",
+  "title": "Calori",
+  "description": "Your Calori account in any AI assistant: nutrition targets, food logging, meal orders and deliveries",
+  "version": "1.0.1",
+  "websiteUrl": "https://calori.health/en-fi/agents",
+  "repository": {
+    "url": "https://github.com/CaloriFood/calori-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://calori.health/favicon/web-app-manifest-512x512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.calori.health/mcp"
+    }
+  ]
+}
