@@ -448,7 +448,7 @@ No parameters.
 
 **Deliveries** · read
 
-The user's Calori meal deliveries: today's delivery and its live courier state (ready, booked, on the way with a tracking link and ETA, delivered), the next delivery and its meals, the earliest week that can still change (its meals, ordering cutoff, estimated total after codes and credits, whether it's paused), past orders, pauses and the payment card. Money is integer cents in the given currency. Calori meals are delivered in Helsinki, Espoo, Vantaa, Tampere, Turku, Stockholm and Solna; anyone else has none.
+The user's Calori meal deliveries: today's delivery and its live courier state (ready, booked, on the way with a tracking link and ETA, delivered), the next delivery and its meals, the earliest week that can still change (its meals, ordering cutoff, estimated total after codes and credits, whether it's paused), past orders, pauses and the payment card. Money is integer cents in the given currency. Calori meals are delivered in Helsinki, Espoo, Vantaa, Tampere, Turku, Stockholm and Solna; anyone else has none. Calori delivers every week of the year, public holidays included; a rare exception shows as a paused week here.
 
 No parameters.
 
