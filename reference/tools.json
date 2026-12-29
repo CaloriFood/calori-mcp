@@ -201,7 +201,7 @@
         "readOnlyHint": false,
         "title": "Change planned meals"
       },
-      "description": "Change Calori meals in the user's plan: skip one, put a skipped one back (unskip), swap one for another meal from that day's menu (find_food with menu_date), or add a meal from that day's menu to the day (\"add a snack on Wednesday\"). Each slot is a plan meal's date, slot_order and item_id from get_days with meals; for add, a slot is the day and the item_id of the meal to add, with no slot_order, picked by its kind (main or snack). Put every slot of one request in one call. On a week that can still change, skip takes the meal out of the order; on a locked week the meal still arrives. Swap and add work only on weeks that can still change; an added meal is ordered and billed with its week. A change on a week that can still change returns that week's new estimated total. A meal they make themselves (origin routine in get_days) can be skipped for a day and put back the same way: skipped, it doesn't count as eaten that day, and nothing else changes. At most 14 slots. It happens right away, with Undo in the Calori app.",
+      "description": "Change the Calori meals on the dates given. This is how one day or one week becomes different from their usual: fewer days or meals, other dishes, an extra snack. Later weeks come as usual. Skip one, put a skipped one back (unskip), swap one for another meal from that day's menu (find_food with menu_date), or add a meal from that day's menu, one their day has or not, to those days alone (\"add a snack on Wednesday\"). Each slot is a plan meal's date, slot_order and item_id from get_days with meals; for add, a slot is the day and the item_id of the meal to add, with no slot_order, picked by its kind (main or snack). Put every slot of one request in one call. On a week that can still change, skip takes the meal out of the order; on a locked week the meal still arrives. Swap and add work only on weeks that can still change; an added meal is ordered and billed with its week. A change on a week that can still change returns that week's new estimated total (orders); short_deliveries there are deliveries left with fewer than 6 meals, which aren't sent or billed. A meal they make themselves (origin routine in get_days) can be skipped for a day and put back the same way: skipped, it doesn't count as eaten that day, and nothing else changes. At most 28 slots. It happens right away, with Undo in the Calori app.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -234,7 +234,7 @@
                   "type": "string"
                 },
                 "slot_order": {
-                  "description": "The meal's slot_order, from get_days with meals. Not for add.",
+                  "description": "The meal's slot_order, from get_days with meals: every action but add needs it. Not for add.",
                   "type": "integer"
                 }
               },
@@ -385,7 +385,7 @@
         "readOnlyHint": true,
         "title": "Profile and account"
       },
-      "description": "Who the user is and where their Calori account stands, in one read. Their profile (name, sex, birthdate, height, activity level, diet, food likes, dislikes and allergies, goal, target weight, latest weight); the daily nutrition targets from today through the next two weeks, as periods (a change already set for a coming week is its own period, with its date: the week is planned on it), with how Calori computed them and what the user asked for that shapes them; their day of meals (up to six, each a main or a snack) and which of them Calori brings on which weekdays, with the meals they make themselves (own_meals: counted every day without logging, the week planned around them), and the next week as planned: each meal's kcal, and per day the whole planned day (kcal) and what Calori brings (ships_kcal; the meals it doesn't bring are their own food, planned at that size, or their own meal at what it holds); and the account: sign-up steps still left and the tool for each, billing country and currency, the payment card, the weeks they can order, anything waiting for them (a failed payment, a card to approve in the Calori app) and Calori's messages to them from the last two weeks. Without a card on file it includes card_link, the page where they add one (valid 24 hours). Read it first when you don't know the user yet, and before signing someone up or ordering.",
+      "description": "Who the user is and where their Calori account stands, in one read. Their profile (name, sex, birthdate, height, activity level, diet, food likes, dislikes and allergies, goal, target weight, latest weight); the daily nutrition targets from today through the next two weeks, as periods (a change already set for a coming week is its own period, with its date: the week is planned on it), with how Calori computed them and what the user asked for that shapes them; their day of meals (up to six, each a main or a snack) and which of them Calori brings on which weekdays every week (request_changed is the day that last changed and where, when known), with the meals they make themselves (own_meals: counted every day without logging, the week planned around them), and the next week as planned: each meal's kcal, and per day the whole planned day (kcal) and what Calori brings (ships_kcal; the meals it doesn't bring are their own food, planned at that size, or their own meal at what it holds); and the account: sign-up steps still left and the tool for each, billing country and currency, the payment card, the weeks they can order, anything waiting for them (a failed payment, a card to approve in the Calori app) and Calori's messages to them from the last two weeks. Without a card on file it includes card_link, the page where they add one (valid 24 hours). Read it first when you don't know the user yet, and before signing someone up or ordering.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -1319,7 +1319,7 @@
         "readOnlyHint": false,
         "title": "Choose which meals Calori brings"
       },
-      "description": "Set which meals of the user's day Calori brings, every week: brings \"everything\" (every meal of their day) on the weekdays listed, or brings \"meals\" with the meals to bring per weekday (a weekday left out brings nothing). Meals are breakfast, mid-morning, lunch, afternoon, dinner, evening-snack; get_me shows their day. Their day is theirs: it changes only here, never with their targets, which only make its dishes bigger or smaller. A meal they ask for that their day doesn't have joins it. Optionally day replaces their day (\"three mains, one at breakfast\": breakfast main, lunch main, dinner main); leaving day out keeps it. It must bring at least one meal, and each delivery (Mon–Wed, Thu–Sun) at least 6 meals or none: a request that leaves one short changes nothing and says which, so ask the user whether to add meals there or skip that delivery. The next week of Calori meals that can still change is re-planned on it, so what ships and its price may change. It happens right away, with Undo in the Calori app.",
+      "description": "Change which meals of the user's day Calori brings every week from now on. How long a change lasts decides the tool, not how many meals it touches: the days they name, up to all of next week, is edit_plan, and a whole week without meals is pause_weeks. brings \"everything\" (every meal of their day) on the weekdays listed, or brings \"meals\" with the meals to bring per weekday (a weekday left out brings nothing). Meals are breakfast, mid-morning, lunch, afternoon, dinner, evening-snack; get_me shows their day. Their day is theirs: it changes only here, never with their targets, which only make its dishes bigger or smaller. A meal they ask for that their day doesn't have joins it for good. Optionally day replaces their day (\"three mains, one at breakfast\": breakfast main, lunch main, dinner main); leaving day out keeps it. It must bring at least one meal, and each delivery (Mon–Wed, Thu–Sun) at least 6 meals or none: a request that leaves one short changes nothing and says which, so ask the user whether to add meals there or skip that delivery. The next week of Calori meals that can still change is re-planned on it, so what ships and its price may change. It happens right away, with Undo in the Calori app.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1367,7 +1367,7 @@
           },
           "meals": {
             "additionalProperties": false,
-            "description": "With meals: per weekday (mon…sun), the meals to bring.",
+            "description": "With meals: per weekday (mon…sun), the meals to bring every week.",
             "properties": {
               "fri": {
                 "items": {
